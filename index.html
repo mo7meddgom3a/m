@@ -451,7 +451,7 @@ body {
     })();
 
     function makeSprite(text, color, px, dpr) {
-        var pad = Math.ceil(px * 1.6);
+        var pad = Math.ceil(px * 1.15);
         var probe = document.createElement('canvas').getContext('2d');
         var textWidth = px * 7;
         if (probe) {
@@ -606,7 +606,7 @@ body {
             var rect = hero.getBoundingClientRect();
             width = Math.max(1, Math.round(rect.width));
             height = Math.max(1, Math.round(rect.height));
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            dpr = Math.min(window.devicePixelRatio || 1, 1.75);
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
             canvas.style.width = width + 'px';
