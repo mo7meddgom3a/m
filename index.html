@@ -55,28 +55,20 @@ body {
     height: 100%;
 }
 
-.mh-center {
-    position: absolute;
-    left: 50%;
-    top: 40.4%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    pointer-events: none;
-    text-align: center;
-}
+/* ---- the quiet line at the end of the page ---- */
 
-.mh-word {
-    font-family: "Geeza Pro", "Al Bayan", "Noto Naskh Arabic", "Segoe UI", Tahoma, serif;
-    font-size: clamp(28px, 11.5vw, 64px);
-    font-weight: 500;
-    line-height: 1.4;
-    color: #fff2f8;
-    text-shadow:
-        0 0 2px rgba(255, 255, 255, 0.55),
-        0 0 18px rgba(255, 84, 150, 0.95),
-        0 0 52px rgba(255, 30, 110, 0.7);
+.mh-made {
+    display: block;
+    margin: 0;
+    padding: 16px 16px calc(26px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.33);
+    text-transform: lowercase;
+    -webkit-font-smoothing: antialiased;
 }
 
 /* ---- the source, streaming under it ---- */
@@ -210,20 +202,17 @@ body {
 <main class="mh-page">
     <section class="mh-hero" id="hero">
         <canvas class="mh-canvas" id="canvas" role="img"></canvas>
-        <div class="mh-center">
-            <span class="mh-word" dir="rtl" lang="ar">بحبك</span>
-        </div>
     </section>
     <section class="mh-code" id="code" aria-hidden="true">
         <div class="mh-code-track" id="track"></div>
     </section>
+    <footer class="mh-made">made for mariam</footer>
 </main>
 <script>
 (function () {
     'use strict';
 
-    var WORD = 'بحبك';
-    var TINTS = ['#4a0820', '#d92a6f', '#ffe8f2'];
+    var TINTS = ['#4a0820', '#ff5f9e', '#ffe8f2'];
     var WORD_FONT = '"Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif';
 
     var PHRASES = [
@@ -282,8 +271,8 @@ body {
     ];
 
     var SOURCE = [
-        '// a heart, made of maths and one word',
-        "const WORD = 'بحبك';",
+        '// a heart, made of maths and its words',
+        "const PHRASES = 52;  // one for every language",
         'const SQUEEZE = 0.94;',
         '',
         'function curve(t) {',
@@ -313,16 +302,16 @@ body {
         '// into an egg, as far as it turns',
         'const depth = pillow(outline, DEPTH);',
         '',
-        '// every word sits on the surface, on the face',
-        '// that point belongs to',
-        'const words = [];',
-        'while (words.length < COUNT) {',
-        '  const { x, z } = spread(outline);',
-        '  const y = depth(x, z);',
-        '  words.push({',
-        '    at: { x, y, z },',
-        '    side: pick([1, -1]),',
-        '    text: pick(PHRASES),',
+        '// one row of phrases for every height of the',
+        '// body, as wide as the heart is at that height,',
+        '// so the lines themselves draw the shape',
+        'const rows = [];',
+        'for (let z = TOP; z > BOTTOM; z -= STEP) {',
+        '  const span = widthAt(outline, z);',
+        '  rows.push({',
+        '    at: { x: 0, z },',
+        '    width: span,',
+        '    text: longest(PHRASES, span),',
         '  });',
         '}',
         '',
@@ -386,9 +375,9 @@ body {
         '  requestAnimationFrame(frame);',
         '}',
         '',
-        '// the word is held in the middle,',
-        '// untouched by the turn',
-        'ctx.fillText(WORD, cx, cy);',
+        '// the lines are level and readable: only',
+        '// their place on the turning body moves',
+        'drawLines(yaw);',
         'requestAnimationFrame(frame);'
     ].join('\n');
 
@@ -523,7 +512,7 @@ body {
     }
 
     function makeSprite(text, color, px, dpr) {
-        var pad = Math.ceil(px * 1.15);
+        var pad = Math.ceil(px * 0.45);
         var probe = document.createElement('canvas').getContext('2d');
         var textWidth = px * 7;
         if (probe) {
@@ -542,7 +531,7 @@ body {
             g.textAlign = 'center';
             g.textBaseline = 'middle';
             g.shadowColor = 'rgba(255, 84, 152, 0.55)';
-            g.shadowBlur = px * 1.1;
+            g.shadowBlur = px * 0.55;
             g.fillStyle = color;
             g.fillText(text, w / 2, h / 2);
             g.fillText(text, w / 2, h / 2);
@@ -572,6 +561,7 @@ body {
         var CAM = 3.4;
         var sprites = [];
         var words = [];
+        var rows = [];
         var shell = [];
         var stars = [];
         var sparks = [];
@@ -581,6 +571,8 @@ body {
         var dragging = false, lastX = 0, downT = 0, moved = 0, startY = 0, lastMoveT = 0;
         var outlineYaw = null;
         var outline = [];
+        var zTop = EXTENT.zMax;
+        var zBot = EXTENT.zMin;
 
         var AMP = 0.7;
         var OMEGA = 0.58;
@@ -611,51 +603,198 @@ body {
             return { u: u, v: v };
         }
 
-        function buildSprites(px) {
-            sprites = PHRASES.map(function (phrase) {
-                return TINTS.map(function (tint) {
-                    return makeSprite(phrase, tint, px, Math.min(dpr, 2));
-                });
+        // ---- the phrases that draw the shape ------------------------------
+        //
+        // Whole phrases, level and readable, laid in rows across the face of
+        // the solid. Each row takes the longest phrase that fits the width of
+        // the heart at that height, so the lines themselves are the shape:
+        // two short ones in the lobes at the top, the widest ones through the
+        // middle, shortening again down to the point. Every row is measured
+        // against the face, so as the body turns the words turn with it and
+        // never run past the rim.
+
+        var spriteCache = {};
+        var widths48 = [];
+
+        function measure48() {
+            if (widths48.length) return;
+            var box = document.createElement('span');
+            box.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+            box.style.fontFamily = WORD_FONT;
+            box.style.fontSize = '48px';
+            document.body.appendChild(box);
+            widths48 = PHRASES.map(function (text) {
+                box.textContent = text;
+                return box.getBoundingClientRect().width || text.length * 22;
             });
+            document.body.removeChild(box);
+        }
+
+        function phraseSprite(text, color, px) {
+            var key = text + '|' + color + '|' + Math.round(px * 4);
+            var hit = spriteCache[key];
+            if (hit) return hit;
+            var made = makeSprite(text, color, px, Math.min(dpr, 2));
+            spriteCache[key] = made;
+            return made;
+        }
+
+        // where the heart is solid at this height: the spans
+        // between its edges, one per lobe near the top
+        function spansAt(z) {
+            var out = [];
+            var n = 220;
+            var open = null;
+            for (var i = 0; i <= n; i += 1) {
+                var x = -HALF_W + (i / n) * HALF_W * 2;
+                if (insideHeart(x, z)) {
+                    if (open === null) open = x;
+                } else if (open !== null) {
+                    out.push([open, x]);
+                    open = null;
+                }
+            }
+            if (open !== null) out.push([open, HALF_W]);
+            return out;
+        }
+
+        // the longest phrase that fits the room, grown a little
+        // so the line reaches out towards the edge of the shape
+        // the phrase for a row: one that fits, reaching towards the
+        // width of the row without every row choosing the same one
+        // a row of phrases: as many whole phrases as fit the width of
+        // the heart at that height, spread to fill it, so the lines
+        // themselves are the shape
+        function wobble(n) {
+            var x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453;
+            return x - Math.floor(x);
+        }
+
+        function fillLine(room, base, hist, seed) {
+            var items = [];
+            var gap = base * 0.8;
+            var used = 0;
+            var guard = 0;
+            while (guard < 6) {
+                guard += 1;
+                var remain = room - used - (items.length ? gap : 0);
+                if (remain < base * 2.4) break;
+                var pool = [];
+                var fresh = [];
+                for (var i = 0; i < PHRASES.length; i += 1) {
+                    var w = (widths48[i] / 48) * base;
+                    if (w > remain || w < remain * 0.42) continue;
+                    pool.push(i);
+                    if (hist.indexOf(i) < 0) fresh.push(i);
+                }
+                if (!fresh.length) break;
+                var list = fresh;
+                var pick = list[Math.floor(wobble(seed + guard * 7) * list.length) % list.length];
+                items.push({ index: pick, text: PHRASES[pick], size: base });
+                hist.push(pick);
+                if (hist.length > 8) hist.shift();
+                used += (widths48[pick] / 48) * base + (items.length > 1 ? gap : 0);
+            }
+            if (!items.length) return { items: [], width: 0, gap: gap };
+            var natural = gap * (items.length - 1);
+            for (var j = 0; j < items.length; j += 1) {
+                natural += (widths48[items[j].index] / 48) * base;
+            }
+            var f = room / natural;
+            if (f > 1.18) f = 1.18;
+            if (f < 0.86) f = 0.86;
+            var width = gap * f * (items.length - 1);
+            for (var k = 0; k < items.length; k += 1) {
+                items[k].size = base * f;
+                width += items[k].size * (widths48[items[k].index] / 48);
+            }
+            return { items: items, width: width, gap: gap * f };
         }
 
         function buildWords() {
-            words = [];
-            var rows = 17;
-            var cols = 17;
-            var x0 = -EXTENT.x, z0 = EXTENT.zMin;
-            var dx = (EXTENT.x * 2) / cols;
-            var dz = (EXTENT.zMax - EXTENT.zMin) / rows;
-            for (var i = 0; i < cols; i += 1) {
-                for (var j = 0; j < rows; j += 1) {
-                    var x = x0 + (i + 0.15 + Math.random() * 0.7) * dx;
-                    var z = z0 + (j + 0.15 + Math.random() * 0.7) * dz;
-                    var t = depthAt(x, z);
-                    if (t <= 0.004) continue;
-                    for (var side = -1; side <= 1; side += 2) {
-                        var p = { x: x, y: side * t, z: z };
-                        var basis = frameAt(p);
-                        var row = sprites[Math.floor(Math.random() * sprites.length)];
-                        if (!row) continue;
-                        var pick = Math.random();
-                        var sprite = row[pick < 0.34 ? 0 : pick < 0.84 ? 1 : 2];
-                        if (!sprite) continue;
-                        words.push({
-                            x: p.x, y: p.y, z: p.z,
-                            ux: basis.u.x, uy: basis.u.y, uz: basis.u.z,
-                            vx: basis.v.x, vy: basis.v.y, vz: basis.v.z,
-                            sprite: sprite,
-                            base: 0.13 + Math.random() * 0.34
+            rows = [];
+            measure48();
+            var base = Math.max(10.5, Math.min(18, heartW * 0.043));
+            var step = (base * 1.72) / S;
+            var z = zTop - step * 0.3;
+            var row = 0;
+            var hist = [];
+            while (z > zBot + step * 0.3) {
+                var spans = spansAt(z);
+                var items = [];
+                var deepest = 0;
+                for (var q = 0; q < spans.length; q += 1) {
+                    var room = (spans[q][1] - spans[q][0]) * S * 0.95 - 10;
+                    var mid = (spans[q][0] + spans[q][1]) / 2;
+                    var deep = depthAt(mid, z);
+                    // a narrow row down at the point takes smaller
+                    // words, so the lines follow the shape all the way in
+                    var rowBase = Math.max(base * 0.45, Math.min(base, room / 5.2));
+                    if (room < rowBase * 2 || deep < 0) continue;
+                    var line = fillLine(room, rowBase, hist, row * 3 + q);
+                    if (!line.items.length) continue;
+                    if (deep > deepest) deepest = deep;
+                    var pale = row % 5 !== 4 || row > 9;
+                    var color = pale ? TINTS[2] : TINTS[1];
+                    var placed = [];
+                    var x = -line.width / 2;
+                    for (var j = 0; j < line.items.length; j += 1) {
+                        var it = line.items[j];
+                        var textW = it.size * (widths48[it.index] / 48);
+                        placed.push({
+                            dx: x + textW / 2,
+                            sprite: phraseSprite(it.text, color, it.size)
                         });
+                        x += textW + line.gap;
+                    }
+                    items.push({
+                        x0: spans[q][0],
+                        x1: spans[q][1],
+                        width: line.width,
+                        placed: placed,
+                        alpha: pale ? 0.95 : 0.82
+                    });
+                }
+                if (items.length) rows.push({ z: z, items: items, deep: deepest / DEPTH });
+                z -= step;
+                row += 1;
+            }
+        }
+
+        // a row is drawn level, across the span the face gives it at
+        // this angle: it slides with the turning body, grows on the
+        // near side, and shrinks with the face instead of running
+        // past the rim
+        function drawWords(c, s, grow) {
+            var m = dpr * grow;
+            var flat = Math.abs(c);
+            var slide = s * S * 0.1;
+            for (var r = 0; r < rows.length; r += 1) {
+                var row = rows[r];
+                var y = cy - (row.z - ZMID) * S * grow;
+                var shift = slide * row.deep;
+                for (var i = 0; i < row.items.length; i += 1) {
+                    var item = row.items[i];
+                    var room = (item.x1 - item.x0) * S * flat * 0.95 - 10 - 2 * Math.abs(shift);
+                    if (room < 12) continue;
+                    var midFace = (item.x0 + item.x1) / 2;
+                    var midX = cx + midFace * c * S * grow + shift;
+                    var k = Math.max(0.72, Math.min(1, room / item.width));
+                    var alpha = item.alpha * (0.82 + 0.18 * row.deep);
+                    for (var j = 0; j < item.placed.length; j += 1) {
+                        var ph = item.placed[j];
+                        var dw = ph.sprite.w * grow * k;
+                        var dh = (ph.sprite.h / ph.sprite.w) * dw;
+                        ctx.globalAlpha = alpha;
+                        ctx.setTransform(m, 0, 0, m, (midX + ph.dx * grow * k) * dpr, y * dpr);
+                        ctx.drawImage(ph.sprite.c, -dw / 2, -dh / 2, dw, dh);
                     }
                 }
             }
-            depthOf = new Float32Array(words.length + 4);
+            ctx.globalAlpha = 1;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        // the surface itself, sampled once: the silhouette
-        // of the solid is the furthest of these in each
-        // direction, so the rim moves with the body
         function buildShell() {
             shell = [];
             var n = 110;
@@ -671,6 +810,12 @@ body {
                     shell.push({ x: x, y: t, z: z });
                     shell.push({ x: x, y: -t, z: z });
                 }
+            }
+            // the rim itself belongs to the body: without it the
+            // thin point of the heart would drop out of the
+            // silhouette, where the body has no depth to sample
+            for (var m = 0; m < EDGE.length; m += 1) {
+                shell.push({ x: EDGE[m].x, y: 0, z: EDGE[m].z });
             }
         }
 
@@ -693,7 +838,17 @@ body {
             cy = height / 2;
             outlineYaw = null;
 
-            buildSprites(Math.max(9, Math.min(18, heartW * 0.036)));
+            updateRadii(1, 0);
+            traceOutline(1);
+            zTop = ZMID;
+            zBot = ZMID;
+            for (var e = 0; e < RAYS; e += 1) {
+                var faceZ = ZMID + (cy - edgeY[e]) / S;
+                if (faceZ > zTop) zTop = faceZ;
+                if (faceZ < zBot) zBot = faceZ;
+            }
+
+            spriteCache = {};
             buildWords();
 
             if (!stars.length) {
@@ -746,7 +901,7 @@ body {
                 smoothBuf[i] = m1 + m2 + m3 - Math.min(m1, m2, m3) - Math.max(m1, m2, m3);
             }
             for (i = 0; i < RAYS; i += 1) radii[i] = smoothBuf[i];
-            for (var pass = 0; pass < 2; pass += 1) {
+            for (var pass = 0; pass < 1; pass += 1) {
                 for (i = 0; i < RAYS; i += 1) {
                     var a1 = radii[(i + RAYS - 1) % RAYS];
                     var a3 = radii[i];
@@ -775,65 +930,6 @@ body {
                 ctx.quadraticCurveTo(edgeX[i], edgeY[i], (edgeX[i] + edgeX[n]) / 2, (edgeY[i] + edgeY[n]) / 2);
             }
             ctx.closePath();
-        }
-
-        function drawWords(c, s, grow) {
-            var b, i;
-            for (b = 0; b < BUCKETS; b += 1) bucketList[b].length = 0;
-            for (i = 0; i < words.length; i += 1) {
-                var w = words[i];
-                var Yd = w.x * s + w.y * c;
-                depthOf[i] = Yd;
-                var slot = Math.floor(((Yd / EXTENT.y) * 0.5 + 0.5) * BUCKETS);
-                if (slot < 0) slot = 0;
-                else if (slot > BUCKETS - 1) slot = BUCKETS - 1;
-                bucketList[slot].push(i);
-            }
-
-            var m = dpr * grow;
-            var base = WORD_H;
-            var e = 0.02;
-
-            for (b = 0; b < BUCKETS; b += 1) {
-                var list = bucketList[b];
-                for (var j = 0; j < list.length; j += 1) {
-                    var word = words[list[j]];
-                    var depth = depthOf[list[j]];
-                    var k = S * (CAM / (CAM - depth));
-                    var Xr = word.x * c - word.y * s;
-                    var sx = cx + Xr * k;
-                    var sy = cy - (word.z - ZMID) * k;
-
-                    var uxr = word.ux * c - word.uy * s;
-                    var uyd = word.ux * s + word.uy * c;
-                    var uk = S * (CAM / (CAM - (depth + uyd * e)));
-                    var dux = ((Xr + uxr * e) * uk - Xr * k) / e;
-                    var duy = (-(word.z + word.uz * e - ZMID) * uk + (word.z - ZMID) * k) / e;
-
-                    var vxr = word.vx * c - word.vy * s;
-                    var vyd = word.vx * s + word.vy * c;
-                    var vk = S * (CAM / (CAM - (depth + vyd * e)));
-                    var dvx = ((Xr + vxr * e) * vk - Xr * k) / e;
-                    var dvy = (-(word.z + word.vz * e - ZMID) * vk + (word.z - ZMID) * k) / e;
-
-                    var face = word.sprite;
-                    var wh = base;
-                    var ww = (base * face.w) / face.h;
-                    var d = depth / EXTENT.y;
-                    var near = d >= 0 ? 0.34 + 0.66 * d : 0.16 * (0.4 + 0.6 * -d);
-
-                    ctx.globalAlpha = word.base * near;
-                    ctx.setTransform(
-                        dux * ww * m, duy * ww * m,
-                        -dvx * wh * m, -dvy * wh * m,
-                        ((sx - cx) * grow + cx) * dpr,
-                        ((sy - cy) * grow + cy) * dpr
-                    );
-                    ctx.drawImage(face.c, -0.5, -0.5, 1, 1);
-                }
-            }
-            ctx.globalAlpha = 1;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
         function drawStar(x, y, radius, alpha) {
@@ -937,8 +1033,8 @@ body {
             ctx.fill();
 
             var pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, heartW * 0.4);
-            pool.addColorStop(0, 'rgba(4, 0, 3, 0.8)');
-            pool.addColorStop(0.45, 'rgba(4, 0, 3, 0.45)');
+            pool.addColorStop(0, 'rgba(4, 0, 3, 0.34)');
+            pool.addColorStop(0.45, 'rgba(4, 0, 3, 0.18)');
             pool.addColorStop(1, 'rgba(4, 0, 3, 0)');
             ctx.fillStyle = pool;
             ctx.fillRect(cx - heartW * 0.4, cy - heartW * 0.4, heartW * 0.8, heartW * 0.8);
