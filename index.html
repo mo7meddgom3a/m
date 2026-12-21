@@ -223,7 +223,6 @@ body {
     'use strict';
 
     var WORD = 'بحبك';
-    var SQUEEZE = 0.94;
     var TINTS = ['#4a0820', '#d92a6f', '#ffe8f2'];
     var WORD_FONT = '"Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif';
 
@@ -285,177 +284,171 @@ body {
     var SOURCE = [
         '// a heart, made of maths and one word',
         "const WORD = 'بحبك';",
-        'const SQUEEZE = 0.94;',
         '',
-        'function curve(t) {',
-        '  const s = Math.sin(t);',
-        '  return {',
-        '    x: (16 * s * s * s) / 14 * SQUEEZE,',
-        '    y: (13 * Math.cos(t)',
-        '        - 5 * Math.cos(2 * t)',
-        '        - 2 * Math.cos(3 * t)',
-        '        - Math.cos(4 * t)) / 14,',
-        '  };',
+        '// the body is a real surface, not a drawing:',
+        '// (x^2 + 9/4 y^2 + z^2 - 1)^3 - x^2 z^3',
+        '//   - 9/80 y^2 z^3 = 0',
+        'function inside(p) {',
+        '  const a = p.x * p.x',
+        '    + 2.25 * p.y * p.y',
+        '    + p.z * p.z - 1;',
+        '  return a * a * a',
+        '    - p.x * p.x * p.z * p.z * p.z',
+        '    - 0.1125 * p.y * p.y * p.z * p.z * p.z;',
         '}',
         '',
-        '// one closed outline, then measured',
-        '// so that it fills its box exactly',
-        'const outline = [];',
-        'for (let i = 0; i < 720; i += 1) {',
-        '  const t = i / 720 * Math.PI * 2;',
-        '  outline.push(curve(t));',
-        '}',
-        'const box = bounds(outline);',
-        '',
-        'function heartPath(w, h) {',
-        '  const p = new Path2D();',
-        '  outline.forEach((point, i) => {',
-        '    const x = (point.x - box.minX) / box.w * w;',
-        '    const y = (box.maxY - point.y) / box.h * h;',
-        '    if (i === 0) p.moveTo(x, y);',
-        '    else p.lineTo(x, y);',
-        '  });',
-        '  p.closePath();',
-        '  return p;',
-        '}',
-        '',
-        '// the words live in a disc, so they keep',
-        '// covering the heart while the disc turns',
+        '// every word is pinned to a point of that',
+        '// surface: spread over the face, then',
+        '// bisected through the thickness of the body',
         'const words = [];',
         'while (words.length < COUNT) {',
-        '  const angle = Math.random() * Math.PI * 2;',
-        '  const radius = Math.sqrt(Math.random()) * 0.75;',
+        '  const { x, z } = spread();',
+        '  const y = bisect((t) => inside({ x, y: t, z }));',
         '  words.push({',
-        '    x: Math.cos(angle) * radius,',
-        '    y: Math.sin(angle) * radius,',
-        '    depth: Math.random() * 2 - 1,',
+        '    at: { x, y, z },',
+        '    side: pick([1, -1]),',
         '    text: pick(PHRASES),',
         '  });',
         '}',
         '',
-        '// the same outline, stroked wide and faint,',
+        '// the outline is the silhouette of the solid:',
+        '// the furthest point of the surface in every',
+        '// direction, so the rim belongs to the body',
+        'function silhouette(yaw) {',
+        '  return rays.map((ray) => furthest(surface, ray, yaw));',
+        '}',
+        '',
+        '// a turn about the vertical axis, then a',
+        '// pinhole: the near face grows, the far face',
+        '// sinks behind the body and dims',
+        'function project(p, yaw) {',
+        '  const X = p.x * Math.cos(yaw) - p.y * Math.sin(yaw);',
+        '  const d = p.x * Math.sin(yaw) + p.y * Math.cos(yaw);',
+        '  const k = FOCAL / (FOCAL - d);',
+        '  return { x: cx + X * k, y: cy - p.z * k, depth: d };',
+        '}',
+        '',
+        '// the same surface, stroked wide and faint,',
         '// is the whole glow of the thing',
         'const RINGS = [[30, 0.04], [14, 0.1], [5, 0.3]];',
         "const pink = (a) => 'rgba(255,63,140,' + a + ')';",
         '',
-        'function glow(ctx, heart) {',
+        'function glow(ctx, rim) {',
         "  ctx.globalCompositeOperation = 'lighter';",
         '  for (const [width, alpha] of RINGS) {',
         '    ctx.lineWidth = width;',
         '    ctx.strokeStyle = pink(alpha);',
-        '    ctx.stroke(heart);',
+        '    ctx.stroke(rim);',
         '  }',
         '}',
         '',
         'function frame(now) {',
+        '  const yaw = turn(now);',
         '  const beat = pulse(now);',
-        '  const spin = now * 0.00006 + dragYaw;',
-        '  const cos = Math.cos(spin);',
-        '  const sin = Math.sin(spin);',
-        '  const grow = 1 + beat * 0.02;',
+        '  const rim = silhouette(yaw);',
         '',
         "  ctx.fillStyle = '#000000';",
         '  ctx.fillRect(0, 0, width, height);',
         '',
-        '  ctx.save();',
-        '  ctx.translate(cx, cy);',
-        '  ctx.scale(grow, grow);',
-        '  ctx.translate(-cx, -cy);',
+        '  glow(ctx, rim);',
+        '  body(ctx, rim);',
         '',
-        '  glow(ctx, heart);',
-        '',
-        '  ctx.save();',
-        '  ctx.clip(heart);',
         '  for (const word of words) {',
-        '    const x = word.x * cos - word.y * sin;',
-        '    const y = word.x * sin + word.y * cos;',
-        '    const near = 1 + word.depth * 0.1;',
-        '    const alpha = 0.2 + 0.3 * (word.depth + 1) / 2;',
-        '    const face = sprite(word.text, word.depth);',
+        '    const p = project(word.at, yaw);',
+        '    const face = sprite(word.text);',
+        '    const near = facing(p.depth);',
         '',
-        '    ctx.globalAlpha = alpha;',
-        '    ctx.drawImage(',
-        '      face,',
-        '      cx + x * size - face.w * near / 2,',
-        '      cy + y * size - face.h * near / 2,',
-        '      face.w * near,',
-        '      face.h * near,',
-        '    );',
+        '    ctx.globalAlpha = depth(p.depth) * grain(word);',
+        '    ctx.drawImage(face, p.x, p.y, near.w, near.h);',
         '  }',
-        '  ctx.restore();',
         '',
-        '  // the rim: thin, bright, the shape never moves',
+        '  // the rim: thin, bright, the shape itself',
         "  ctx.globalCompositeOperation = 'source-over';",
         '  ctx.lineWidth = 1.6;',
         "  ctx.strokeStyle = 'rgba(255, 228, 240, 0.9)';",
-        '  ctx.stroke(heart);',
+        '  ctx.stroke(rim);',
         '',
-        '  ctx.restore();',
         '  requestAnimationFrame(frame);',
         '}',
         '',
         '// the word is held in the middle,',
-        '// untouched by the spin',
+        '// untouched by the turn',
         'ctx.fillText(WORD, cx, cy);',
         'requestAnimationFrame(frame);'
     ].join('\n');
 
-    // ---- the shape ---------------------------------------------------------
+    // ---- the solid ---------------------------------------------------------
+    //
+    // (x^2 + 9/4 y^2 + z^2 - 1)^3 - x^2 z^3 - 9/80 y^2 z^3 = 0
+    //
+    // x runs across, z runs up, y is the thickness.
+    // The heart's own vertical axis is z, so the turn
+    // is a rotation of x and y about it.
 
-    function curve(t) {
-        var s = Math.sin(t);
+    function inside(p) {
+        var a = p.x * p.x + 2.25 * p.y * p.y + p.z * p.z - 1;
+        return a * a * a - p.x * p.x * p.z * p.z * p.z - 0.1125 * p.y * p.y * p.z * p.z * p.z;
+    }
+
+    function gradient(p) {
+        var a = p.x * p.x + 2.25 * p.y * p.y + p.z * p.z - 1;
+        var d = 3 * a * a;
         return {
-            x: ((16 * s * s * s) / 14) * SQUEEZE,
-            y: (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 14
+            x: d * 2 * p.x - 2 * p.x * p.z * p.z * p.z,
+            y: d * 4.5 * p.y - 0.225 * p.y * p.z * p.z * p.z,
+            z: d * 2 * p.z - 3 * p.x * p.x * p.z * p.z - 0.3375 * p.y * p.y * p.z * p.z
         };
     }
 
-    var SAMPLES = 720;
-    var OUTLINE = [];
-    for (var si = 0; si < SAMPLES; si += 1) OUTLINE.push(curve((si / SAMPLES) * Math.PI * 2));
-
-    var BOX = (function () {
-        var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        OUTLINE.forEach(function (p) {
-            if (p.x < minX) minX = p.x;
-            if (p.x > maxX) maxX = p.x;
-            if (p.y < minY) minY = p.y;
-            if (p.y > maxY) maxY = p.y;
-        });
-        return { minX: minX, maxX: maxX, minY: minY, maxY: maxY, w: maxX - minX, h: maxY - minY };
-    })();
-
-    var UNIT = OUTLINE.map(function (p) {
-        return { x: (p.x - BOX.minX) / BOX.w, y: (BOX.maxY - p.y) / BOX.h };
-    });
-
-    var CENTROID = (function () {
-        var a = 0, cx = 0, cy = 0;
-        for (var i = 0; i < UNIT.length; i += 1) {
-            var p = UNIT[i];
-            var q = UNIT[(i + 1) % UNIT.length];
-            var f = p.x * q.y - q.x * p.y;
-            a += f;
-            cx += (p.x + q.x) * f;
-            cy += (p.y + q.y) * f;
+    // the seam where the front and back faces meet:
+    // y = 0, so (r^2 - 1)^3 = r^3 cos^2(phi) sin^3(phi)
+    function seamRadius(phi) {
+        var c = Math.cos(phi);
+        var s = Math.sin(phi);
+        var target = c * c * s * s * s;
+        var lo = 1e-5;
+        var hi = 2.4;
+        while (Math.pow(hi * hi - 1, 3) - hi * hi * hi * target < 0) hi *= 1.4;
+        for (var i = 0; i < 64; i += 1) {
+            var mid = (lo + hi) / 2;
+            if (Math.pow(mid * mid - 1, 3) - mid * mid * mid * target < 0) lo = mid;
+            else hi = mid;
         }
-        a *= 0.5;
-        return { x: cx / (6 * a), y: cy / (6 * a) };
-    })();
-
-    var ASPECT = BOX.h / BOX.w;
-
-    function buildPath(ox, oy, w, h) {
-        var path = new Path2D();
-        UNIT.forEach(function (p, i) {
-            var x = ox + p.x * w;
-            var y = oy + p.y * h;
-            if (i === 0) path.moveTo(x, y);
-            else path.lineTo(x, y);
-        });
-        path.closePath();
-        return path;
+        return (lo + hi) / 2;
     }
+
+    // how far the body reaches in front of and behind
+    // the seam at a given x and z
+    function halfThickness(x, z) {
+        if (inside({ x: x, y: 0, z: z }) > 0) return 0;
+        var lo = 0;
+        var hi = 1.3;
+        if (inside({ x: x, y: hi, z: z }) < 0) return 0;
+        for (var i = 0; i < 44; i += 1) {
+            var mid = (lo + hi) / 2;
+            if (inside({ x: x, y: mid, z: z }) < 0) lo = mid;
+            else hi = mid;
+        }
+        return (lo + hi) / 2;
+    }
+
+    var EXTENT = (function () {
+        var x = 0, zMin = 0, zMax = 0, y = 0;
+        for (var i = 0; i < 720; i += 1) {
+            var phi = (i / 720) * Math.PI * 2;
+            var r = seamRadius(phi);
+            var px = r * Math.cos(phi);
+            var pz = r * Math.sin(phi);
+            if (Math.abs(px) > x) x = Math.abs(px);
+            if (pz < zMin) zMin = pz;
+            if (pz > zMax) zMax = pz;
+        }
+        for (var k = -40; k <= 40; k += 1) {
+            var t = halfThickness(0, (k / 40) * zMax);
+            if (t > y) y = t;
+        }
+        return { x: x, zMin: zMin, zMax: zMax, y: y, w: x * 2, h: zMax - zMin, mid: (zMin + zMax) / 2 };
+    })();
 
     function makeSprite(text, color, px, dpr) {
         var pad = Math.ceil(px * 1.6);
@@ -496,22 +489,55 @@ body {
 
         canvas.setAttribute(
             'aria-label',
-            'A heart of "I love you" in ' + PHRASES.length + ' languages. Drag to turn it, tap for sparks.'
+            'A heart of "I love you" in ' + PHRASES.length +
+                ' languages: a solid turning slowly about its own vertical axis. Drag to take hold of the turn, tap for sparks.'
         );
 
         var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var width = 0, height = 0, dpr = 1;
-        var heart = new Path2D();
-        var cx = 0, cy = 0, heartW = 0, heartH = 0;
-        var field = null, fieldR = 0;
+        var cx = 0, cy = 0, S = 1, heartW = 0, heartH = 0;
+        var ZMID = EXTENT.mid;
+        var CAM = 3.4;
         var sprites = [];
-        var glints = [];
+        var words = [];
+        var shell = [];
         var stars = [];
         var sparks = [];
         var flash = null;
-        var spin = 0, spinVel = 0, drag = 0;
+        var yaw = 0, yawVel = 0;
         var raf = 0, last = 0;
-        var dragging = false, lastX = 0, downT = 0, moved = 0, startY = 0;
+        var dragging = false, lastX = 0, downT = 0, moved = 0, startY = 0, lastMoveT = 0;
+        var outlineYaw = null;
+        var outline = [];
+
+        var IDLE = 0.42;
+        var RAYS = 240;
+        var WORD_H = 0.30;
+
+        function normalise(v) {
+            var len = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) || 1;
+            return { x: v.x / len, y: v.y / len, z: v.z / len };
+        }
+
+        // a word on the surface is laid flat against it:
+        // upright on the face, foreshortened at the edge,
+        // mirrored once the face has turned away
+        function frameAt(p) {
+            var n = normalise(gradient(p));
+            var v = { x: -n.x * n.z, y: -n.y * n.z, z: 1 - n.z * n.z };
+            if (Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) < 0.12) {
+                v = normalise({ x: -n.z, y: 0, z: n.x });
+            } else {
+                v = normalise(v);
+            }
+            var u = {
+                x: n.y * v.z - n.z * v.y,
+                y: n.z * v.x - n.x * v.z,
+                z: n.x * v.y - n.y * v.x
+            };
+            u = normalise(u);
+            return { u: u, v: v };
+        }
 
         function buildSprites(px) {
             sprites = PHRASES.map(function (phrase) {
@@ -521,46 +547,58 @@ body {
             });
         }
 
-        function buildField() {
-            var radius = Math.max(40, heartW * 0.66);
-            var size = Math.max(1, Math.ceil(radius * 2 * dpr));
-            var c = document.createElement('canvas');
-            c.width = size;
-            c.height = size;
-            var g = c.getContext('2d');
-            if (!g) return;
-            g.scale(dpr, dpr);
-            g.translate(radius, radius);
-            var count = Math.round((Math.PI * radius * radius) / 185);
-            for (var i = 0; i < count; i += 1) {
-                var angle = Math.random() * Math.PI * 2;
-                var r = Math.sqrt(Math.random()) * radius;
-                var x = Math.cos(angle) * r;
-                var y = Math.sin(angle) * r;
-                var depth = Math.random() * 2 - 1;
-                var tint = depth < -0.3 ? 0 : depth < 0.45 ? 1 : 2;
-                var row = sprites[Math.floor(Math.random() * PHRASES.length)];
-                var sprite = row ? row[tint] : null;
-                if (!sprite) continue;
-                var near = 0.9 + depth * 0.12;
-                g.globalAlpha = 0.1 + 0.42 * ((depth + 1) / 2);
-                var w = sprite.w * near;
-                var h = sprite.h * near;
-                g.drawImage(sprite.c, x - w / 2, y - h / 2, w, h);
+        function buildWords() {
+            words = [];
+            var rows = 17;
+            var cols = 17;
+            var x0 = -EXTENT.x, z0 = EXTENT.zMin;
+            var dx = (EXTENT.x * 2) / cols;
+            var dz = (EXTENT.zMax - EXTENT.zMin) / rows;
+            for (var i = 0; i < cols; i += 1) {
+                for (var j = 0; j < rows; j += 1) {
+                    var x = x0 + (i + 0.15 + Math.random() * 0.7) * dx;
+                    var z = z0 + (j + 0.15 + Math.random() * 0.7) * dz;
+                    var t = halfThickness(x, z);
+                    if (t <= 0.001) continue;
+                    for (var side = -1; side <= 1; side += 2) {
+                        var p = { x: x, y: side * t, z: z };
+                        var basis = frameAt(p);
+                        var row = sprites[Math.floor(Math.random() * sprites.length)];
+                        if (!row) continue;
+                        var pick = Math.random();
+                        var sprite = row[pick < 0.34 ? 0 : pick < 0.84 ? 1 : 2];
+                        if (!sprite) continue;
+                        words.push({
+                            x: p.x, y: p.y, z: p.z,
+                            ux: basis.u.x, uy: basis.u.y, uz: basis.u.z,
+                            vx: basis.v.x, vy: basis.v.y, vz: basis.v.z,
+                            sprite: sprite,
+                            base: 0.13 + Math.random() * 0.34
+                        });
+                    }
+                }
             }
-            field = c;
-            fieldR = radius;
-            glints = [];
-            for (var k = 0; k < 46; k += 1) {
-                var a2 = Math.random() * Math.PI * 2;
-                var r2 = Math.sqrt(Math.random()) * radius * 0.94;
-                glints.push({
-                    x: Math.cos(a2) * r2,
-                    y: Math.sin(a2) * r2,
-                    phrase: Math.floor(Math.random() * PHRASES.length),
-                    phase: Math.random() * Math.PI * 2,
-                    size: 0.95 + Math.random() * 0.3
-                });
+            depthOf = new Float32Array(words.length + 4);
+        }
+
+        // the surface itself, sampled once: the silhouette
+        // of the solid is the furthest of these in each
+        // direction, so the rim moves with the body
+        function buildShell() {
+            shell = [];
+            var n = 110;
+            var x0 = -EXTENT.x, z0 = EXTENT.zMin;
+            var dx = (EXTENT.x * 2) / n;
+            var dz = (EXTENT.zMax - EXTENT.zMin) / n;
+            for (var i = 0; i < n; i += 1) {
+                for (var j = 0; j < n; j += 1) {
+                    var x = x0 + (i + 0.5) * dx;
+                    var z = z0 + (j + 0.5) * dz;
+                    var t = halfThickness(x, z);
+                    if (t <= 0.0005) continue;
+                    shell.push({ x: x, y: t, z: z });
+                    shell.push({ x: x, y: -t, z: z });
+                }
             }
         }
 
@@ -575,16 +613,16 @@ body {
             canvas.style.height = height + 'px';
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            heartW = Math.min(width * 0.88, (height * 0.9) / ASPECT);
-            heartH = heartW * ASPECT;
-            var ox = (width - heartW) / 2;
-            var oy = (height - heartH) / 2;
-            heart = buildPath(ox, oy, heartW, heartH);
-            cx = ox + CENTROID.x * heartW;
-            cy = oy + CENTROID.y * heartH;
+            var aspect = EXTENT.h / EXTENT.w;
+            heartW = Math.min(width * 0.88, (height * 0.9) / aspect);
+            heartH = heartW * aspect;
+            S = heartW / EXTENT.w;
+            cx = width / 2;
+            cy = height / 2;
+            outlineYaw = null;
 
             buildSprites(Math.max(9, Math.min(18, heartW * 0.036)));
-            buildField();
+            buildWords();
 
             if (!stars.length) {
                 for (var i = 0; i < 54; i += 1) {
@@ -597,6 +635,133 @@ body {
                     });
                 }
             }
+        }
+
+        var BUCKETS = 16;
+        var bucketList = [];
+        var depthOf = new Float32Array(8);
+        var radii = new Float32Array(RAYS);
+        var smoothBuf = new Float32Array(RAYS);
+        for (var bk = 0; bk < BUCKETS; bk += 1) bucketList.push([]);
+
+        // the furthest point of the solid in every direction
+        function updateRadii(c, s) {
+            var i;
+            for (i = 0; i < RAYS; i += 1) radii[i] = 0;
+            for (i = 0; i < shell.length; i += 1) {
+                var p = shell[i];
+                var Xr = p.x * c - p.y * s;
+                var Yd = p.x * s + p.y * c;
+                var k = S * (CAM / (CAM - Yd));
+                var px = Xr * k;
+                var py = -(p.z - ZMID) * k;
+                var r = Math.sqrt(px * px + py * py);
+                var a = Math.atan2(py, px);
+                var b = Math.floor(((a + Math.PI) / (Math.PI * 2)) * RAYS);
+                if (b < 0) b = 0;
+                else if (b > RAYS - 1) b = RAYS - 1;
+                if (r > radii[b]) radii[b] = r;
+            }
+            for (i = 0; i < RAYS; i += 1) {
+                if (radii[i] === 0) radii[i] = radii[(i + RAYS - 1) % RAYS];
+            }
+            // a median pass kills single-bin spikes, then a
+            // light blur keeps the rim from stepping
+            for (i = 0; i < RAYS; i += 1) {
+                var m1 = radii[(i + RAYS - 1) % RAYS];
+                var m2 = radii[i];
+                var m3 = radii[(i + 1) % RAYS];
+                smoothBuf[i] = m1 + m2 + m3 - Math.min(m1, m2, m3) - Math.max(m1, m2, m3);
+            }
+            for (i = 0; i < RAYS; i += 1) radii[i] = smoothBuf[i];
+            for (var pass = 0; pass < 2; pass += 1) {
+                for (i = 0; i < RAYS; i += 1) {
+                    var a1 = radii[(i + RAYS - 1) % RAYS];
+                    var a3 = radii[i];
+                    var a4 = radii[(i + 1) % RAYS];
+                    smoothBuf[i] = (a1 + a3 * 2 + a4) / 4;
+                }
+                for (i = 0; i < RAYS; i += 1) radii[i] = smoothBuf[i];
+            }
+        }
+
+        var edgeX = new Float32Array(RAYS);
+        var edgeY = new Float32Array(RAYS);
+
+        function traceOutline(grow) {
+            var i;
+            for (i = 0; i < RAYS; i += 1) {
+                var ang = -Math.PI + ((i + 0.5) / RAYS) * Math.PI * 2;
+                var rr = radii[i] * grow;
+                edgeX[i] = cx + Math.cos(ang) * rr;
+                edgeY[i] = cy + Math.sin(ang) * rr;
+            }
+            ctx.beginPath();
+            ctx.moveTo((edgeX[RAYS - 1] + edgeX[0]) / 2, (edgeY[RAYS - 1] + edgeY[0]) / 2);
+            for (i = 0; i < RAYS; i += 1) {
+                var n = (i + 1) % RAYS;
+                ctx.quadraticCurveTo(edgeX[i], edgeY[i], (edgeX[i] + edgeX[n]) / 2, (edgeY[i] + edgeY[n]) / 2);
+            }
+            ctx.closePath();
+        }
+
+        function drawWords(c, s, grow) {
+            var b, i;
+            for (b = 0; b < BUCKETS; b += 1) bucketList[b].length = 0;
+            for (i = 0; i < words.length; i += 1) {
+                var w = words[i];
+                var Yd = w.x * s + w.y * c;
+                depthOf[i] = Yd;
+                var slot = Math.floor(((Yd / EXTENT.y) * 0.5 + 0.5) * BUCKETS);
+                if (slot < 0) slot = 0;
+                else if (slot > BUCKETS - 1) slot = BUCKETS - 1;
+                bucketList[slot].push(i);
+            }
+
+            var m = dpr * grow;
+            var base = WORD_H;
+            var e = 0.02;
+
+            for (b = 0; b < BUCKETS; b += 1) {
+                var list = bucketList[b];
+                for (var j = 0; j < list.length; j += 1) {
+                    var word = words[list[j]];
+                    var depth = depthOf[list[j]];
+                    var k = S * (CAM / (CAM - depth));
+                    var Xr = word.x * c - word.y * s;
+                    var sx = cx + Xr * k;
+                    var sy = cy - (word.z - ZMID) * k;
+
+                    var uxr = word.ux * c - word.uy * s;
+                    var uyd = word.ux * s + word.uy * c;
+                    var uk = S * (CAM / (CAM - (depth + uyd * e)));
+                    var dux = ((Xr + uxr * e) * uk - Xr * k) / e;
+                    var duy = (-(word.z + word.uz * e - ZMID) * uk + (word.z - ZMID) * k) / e;
+
+                    var vxr = word.vx * c - word.vy * s;
+                    var vyd = word.vx * s + word.vy * c;
+                    var vk = S * (CAM / (CAM - (depth + vyd * e)));
+                    var dvx = ((Xr + vxr * e) * vk - Xr * k) / e;
+                    var dvy = (-(word.z + word.vz * e - ZMID) * vk + (word.z - ZMID) * k) / e;
+
+                    var face = word.sprite;
+                    var wh = base;
+                    var ww = (base * face.w) / face.h;
+                    var d = depth / EXTENT.y;
+                    var near = d >= 0 ? 0.34 + 0.66 * d : 0.16 * (0.4 + 0.6 * -d);
+
+                    ctx.globalAlpha = word.base * near;
+                    ctx.setTransform(
+                        dux * ww * m, duy * ww * m,
+                        -dvx * wh * m, -dvy * wh * m,
+                        ((sx - cx) * grow + cx) * dpr,
+                        ((sy - cy) * grow + cy) * dpr
+                    );
+                    ctx.drawImage(face.c, -0.5, -0.5, 1, 1);
+                }
+            }
+            ctx.globalAlpha = 1;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
         function drawStar(x, y, radius, alpha) {
@@ -620,15 +785,18 @@ body {
         function draw(now) {
             var dt = last ? Math.min(64, now - last) : 16;
             last = now;
+            var secs = dt / 1000;
             var beat = calm ? 0 : beatAt(now);
 
             if (!dragging) {
-                drag += spinVel;
-                spinVel *= 0.93;
-                drag *= 0.995;
+                var idle = calm ? 0 : IDLE * (1 + 0.16 * Math.sin(now * 0.00021));
+                var ease = 1 - Math.exp(-secs / 0.75);
+                yawVel += (idle - yawVel) * ease;
+                yaw += yawVel * secs;
             }
-            var idle = calm ? 0 : Math.sin(now * 0.00007) * 0.2;
-            spin = idle + drag;
+            var c = Math.cos(yaw);
+            var s = Math.sin(yaw);
+            var grow = 1 + beat * 0.022;
 
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.globalCompositeOperation = 'source-over';
@@ -645,18 +813,19 @@ body {
 
             ctx.globalCompositeOperation = 'lighter';
             for (var i = 0; i < stars.length; i += 1) {
-                var s = stars[i];
-                var tw = 0.5 + 0.5 * Math.sin(now * 0.0012 * s.speed + s.phase);
-                drawStar(s.x * width, s.y * height, s.r + tw * 1.1, Math.pow(tw, 4) * 0.5);
+                var st = stars[i];
+                var tw = 0.5 + 0.5 * Math.sin(now * 0.0012 * st.speed + st.phase);
+                drawStar(st.x * width, st.y * height, st.r + tw * 1.1, Math.pow(tw, 4) * 0.5);
             }
-
             ctx.globalCompositeOperation = 'source-over';
-            var grow = 1 + beat * 0.022;
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.scale(grow, grow);
-            ctx.translate(-cx, -cy);
 
+            if (outlineYaw === null || Math.abs(yaw - outlineYaw) > 0.006) {
+                updateRadii(c, s);
+                outlineYaw = yaw;
+            }
+            traceOutline(grow);
+
+            // the glow of the thing, then its dark body
             ctx.globalCompositeOperation = 'lighter';
             var glowRings = [
                 [heartW * 0.1, 0.045],
@@ -666,61 +835,43 @@ body {
             for (var g2 = 0; g2 < glowRings.length; g2 += 1) {
                 ctx.lineWidth = glowRings[g2][0];
                 ctx.strokeStyle = 'rgba(255, 55, 130, ' + (glowRings[g2][1] + beat * 0.05) + ')';
-                ctx.stroke(heart);
+                ctx.stroke();
             }
 
             ctx.globalCompositeOperation = 'source-over';
-            ctx.save();
-            ctx.clip(heart);
-
             var body = ctx.createLinearGradient(cx, cy - heartH * 0.55, cx, cy + heartH * 0.55);
             body.addColorStop(0, '#2a0412');
             body.addColorStop(0.5, '#160208');
             body.addColorStop(1, '#080004');
             ctx.fillStyle = body;
-            ctx.fill(heart);
+            ctx.fill();
 
             ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(spin);
-            if (field) ctx.drawImage(field, -fieldR, -fieldR, fieldR * 2, fieldR * 2);
-            for (var j = 0; j < glints.length; j += 1) {
-                var glint = glints[j];
-                var row = sprites[glint.phrase];
-                var sprite = row ? row[2] : null;
-                if (!sprite) continue;
-                var tw2 = Math.max(0, Math.sin(now * 0.0011 + glint.phase));
-                if (tw2 <= 0.02) continue;
-                var w2 = sprite.w * glint.size;
-                var h2 = sprite.h * glint.size;
-                ctx.globalAlpha = Math.pow(tw2, 2) * 0.85;
-                ctx.drawImage(sprite.c, glint.x - w2 / 2, glint.y - h2 / 2, w2, h2);
-            }
+            ctx.clip();
+            drawWords(c, s, grow);
             ctx.restore();
-            ctx.globalAlpha = 1;
 
             var rimLight = ctx.createRadialGradient(cx, cy, heartW * 0.16, cx, cy, heartW * 0.62);
             rimLight.addColorStop(0, 'rgba(255, 70, 145, 0)');
             rimLight.addColorStop(0.72, 'rgba(255, 70, 145, 0.07)');
             rimLight.addColorStop(1, 'rgba(255, 96, 160, 0.22)');
             ctx.fillStyle = rimLight;
-            ctx.fill(heart);
+            ctx.fill();
 
-            var pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, heartW * 0.46);
-            pool.addColorStop(0, 'rgba(4, 0, 3, 0.88)');
-            pool.addColorStop(0.45, 'rgba(4, 0, 3, 0.55)');
+            var pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, heartW * 0.4);
+            pool.addColorStop(0, 'rgba(4, 0, 3, 0.8)');
+            pool.addColorStop(0.45, 'rgba(4, 0, 3, 0.45)');
             pool.addColorStop(1, 'rgba(4, 0, 3, 0)');
             ctx.fillStyle = pool;
-            ctx.fillRect(cx - heartW * 0.45, cy - heartW * 0.45, heartW * 0.9, heartW * 0.9);
-            ctx.restore();
+            ctx.fillRect(cx - heartW * 0.4, cy - heartW * 0.4, heartW * 0.8, heartW * 0.8);
 
             ctx.globalCompositeOperation = 'lighter';
             ctx.lineWidth = Math.max(1.2, heartW * 0.0055);
             ctx.strokeStyle = 'rgba(255, 232, 243, ' + (0.86 + beat * 0.1) + ')';
-            ctx.stroke(heart);
+            ctx.stroke();
             ctx.lineWidth = Math.max(3, heartW * 0.02);
             ctx.strokeStyle = 'rgba(255, 90, 160, ' + (0.16 + beat * 0.08) + ')';
-            ctx.stroke(heart);
+            ctx.stroke();
 
             for (var k = sparks.length - 1; k >= 0; k -= 1) {
                 var sp = sparks[k];
@@ -751,8 +902,6 @@ body {
                     ctx.fill();
                 }
             }
-
-            ctx.restore();
         }
 
         function loop(now) {
@@ -803,7 +952,8 @@ body {
             lastX = p.x;
             startY = p.y;
             downT = performance.now();
-            spinVel = 0;
+            lastMoveT = downT;
+            yawVel = 0;
             try {
                 hero.setPointerCapture(event.pointerId);
             } catch (error) {
@@ -817,13 +967,23 @@ body {
             var dx = p.x - lastX;
             lastX = p.x;
             moved += Math.abs(dx) + Math.abs(p.y - startY) * 0.2;
-            drag += dx * 0.006;
-            spinVel = dx * 0.0004;
+
+            // take hold of the turning body: it follows the
+            // finger, and keeps the speed the finger left it at
+            var nowMs = performance.now();
+            var gap = Math.max(8, nowMs - lastMoveT);
+            lastMoveT = nowMs;
+            yaw += dx * 0.0075;
+            var throwVel = (dx * 0.0075) / (gap / 1000);
+            if (throwVel > 9) throwVel = 9;
+            if (throwVel < -9) throwVel = -9;
+            yawVel = yawVel * 0.55 + throwVel * 0.45;
         }
 
         function onUp(event) {
             if (!dragging) return;
             dragging = false;
+            if (performance.now() - lastMoveT > 120) yawVel = 0;
             var quick = performance.now() - downT < 700;
             if (moved < 10 && quick) {
                 var p = point(event);
@@ -836,6 +996,7 @@ body {
             else start();
         }
 
+        buildShell();
         resize();
         start();
 
