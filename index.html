@@ -473,82 +473,85 @@ body {
         if (GLYPH[idx]) LIVE.push(GLYPH[idx]);
     });
 
-    var BASE = 0.0600;
-    var STEP = 0.0465;
-    var LAYERS = 10;
+    var FOCAL = 3.4;
+    var BASE = 0.0420;
+    var CELL_W = 0.30;
+    var LAYER_SLIP = 0.03;
+    
+    var STEP = 0.0460;
+    var LAYERS = 2;
     var WORDS_AT = [];
 
     (function layout() {
         var hist = [];
-        var L, y, row;
 
-        function pick(size, deep) {
+        var maxCw = 0;
+        for (var q = 0; q < LIVE.length; q += 1) if (LIVE[q].cw > maxCw) maxCw = LIVE[q].cw;
+        var LIVE_LONG = LIVE.filter(function (g) { return g.cw >= maxCw * 0.55; });
+
+        function pickAny() {
+            var pool = rand() < 0.50 && LIVE_LONG.length ? LIVE_LONG : LIVE;
             var guard = 0;
             var pick = 0;
             do {
-                pick = Math.floor(rand() * LIVE.length);
+                pick = Math.floor(rand() * pool.length);
                 guard += 1;
-            } while (guard < 8 && hist.indexOf(pick) >= 0);
-            hist.push(pick);
-            if (hist.length > 9) hist.shift();
-            var g = LIVE[pick];
-            if (!g || g.cw <= 0) return null;
-            var scale = size / ATLAS_FONT;
-            if (g.cw * scale > 0.72) return null;
-            return { g: g, w: g.cw * scale, h: g.ch * scale };
+            } while (guard < 8 && hist.indexOf(pool[pick]) >= 0);
+            hist.push(pool[pick]);
+            if (hist.length > 120) hist.shift();
+            return pool[pick];
         }
 
+        var L, y, si;
+
         for (L = 0; L < LAYERS; L += 1) {
-            var zf = LAYERS === 1 ? 0 : (L / (LAYERS - 1)) * 2 - 1;
-            var off = (rand() - 0.5) * STEP * 0.85;
-            row = 0;
-            for (y = HALF_H - STEP * 0.55 + off; y > -HALF_H + STEP * 0.2; y -= STEP) {
-                row += 1;
+            var zf = LAYERS === 1 ? 1 : (L / (LAYERS - 1)) * 2 - 1;
+            for (y = HALF_H - STEP * 0.55; y > -HALF_H + STEP * 0.25; y -= STEP) {
                 var spans = spansAt(y);
-                for (var s = 0; s < spans.length; s += 1) {
-                    var x0 = spans[s][0];
-                    var x1 = spans[s][1];
-                    if (x1 - x0 < 0.05) continue;
-                    var cursor = x0 + rand() * 0.03;
+                for (si = 0; si < spans.length; si += 1) {
+                    var x0 = spans[si][0];
+                    var x1 = spans[si][1];
+                    if (x1 - x0 < 0.06) continue;
+                    var cursor = x0 + (L ? rand() * LAYER_SLIP : 0);
                     var guard = 0;
-                    while (cursor < x1 - 0.02 && guard < 60) {
+                    while (cursor < x1 - 0.03 && guard < 200) {
                         guard += 1;
-                        var cx = cursor;
-                        var deep = rimDist(cx, y);
-                        if (deep < 0) {
-                            cursor += 0.05;
+                        var remain = x1 - cursor;
+                        var g = pickAny();
+                        if (!g || g.cw <= 0 || g.ch <= 0) {
+                            cursor += 0.02;
                             continue;
                         }
-                        var big = rand();
-                        var size = BASE;
-                        if (deep > DMAX * 0.34 && big > 0.80) size = BASE * (1.55 + rand() * 0.85);
-                        else if (deep > DMAX * 0.18 && big > 0.60) size = BASE * (1.16 + rand() * 0.30);
-                        else size = BASE * (0.86 + rand() * 0.2);
-                        var word = pick(size, deep);
-                        if (!word) {
-                            cursor += 0.04;
+                        var sc = (BASE * (0.92 + rand() * 0.22)) / ATLAS_FONT;
+                        var ww = g.cw * sc;
+                        if (ww > remain) {
+                            sc = (remain * 0.99) / g.cw;
+                            ww = g.cw * sc;
+                        }
+                        if (ww < 0.05) {
+                            cursor += 0.02;
                             continue;
                         }
-                        var wcx = cursor + word.w / 2;
-                        if (rimDist(wcx, y) < 0) {
-                            cursor += 0.045;
+                        var cx = cursor + ww / 2;
+                        if (rimDist(cx, y) < 0.01) {
+                            cursor += 0.02;
                             continue;
                         }
-                        var depth = depthAt(wcx, y);
-                        var z = depth * (zf * 0.92 + (rand() - 0.5) * 0.13);
-                        var edge = Math.min(1, rimDist(wcx, y) / 0.075);
+                        var depth = depthAt(cx, y);
+                        var zz = depth * (zf * 0.95 + (rand() - 0.5) * 0.06);
+                        var kk = FOCAL / Math.max(0.05, FOCAL - zz);
                         WORDS_AT.push({
-                            x: wcx,
-                            y: y,
-                            z: z,
-                            w: word.w,
-                            h: word.h,
-                            g: word.g,
+                            x: cx,
+                            y: y / kk,
+                            z: zz,
+                            w: ww,
+                            h: g.ch * sc,
+                            g: g,
                             front: 0.5 + zf * 0.5,
-                            edge: edge,
+                            edge: Math.min(1, rimDist(cx, y) / 0.075),
                             phase: rand() * Math.PI * 2
                         });
-                        cursor += word.w * (0.76 + rand() * 0.18) + 0.001 + rand() * 0.005;
+                        cursor += ww + 0.004 + rand() * 0.006;
                     }
                 }
             }
@@ -606,7 +609,7 @@ body {
         'void main() {',
         '  float a = texture(u_tex, v_uv).a * v_col.a;',
         '  float d = (texture(u_sdf, v_mask).r * 2.0 - 1.0) * 0.25;',
-        '  a *= smoothstep(-0.012, 0.045, d);',
+        '  a *= smoothstep(-0.008, 0.026, d);',
         '  if (a < 0.003) discard;',
         '  outColor = vec4(v_col.rgb * a, a);',
         '}'
@@ -782,8 +785,8 @@ body {
             INST[o] = wd.x;
             INST[o + 1] = wd.y;
             INST[o + 2] = wd.z;
-            INST[o + 3] = wd.w;
-            INST[o + 4] = wd.h;
+            INST[o + 3] = wd.w * 0.5;
+            INST[o + 4] = wd.h * 0.5;
             INST[o + 5] = wd.g.u0;
             INST[o + 6] = wd.g.v0;
             INST[o + 7] = wd.g.u1;
@@ -791,9 +794,9 @@ body {
             var f = wd.front;
             var e = wd.edge;
             INST[o + 9] = 1.0;
-            INST[o + 10] = 0.42 + 0.58 * f;
-            INST[o + 11] = 0.60 + 0.40 * f;
-            INST[o + 12] = (0.042 + 0.082 * f) * (0.22 + 0.78 * e);
+            INST[o + 10] = 0.30 + 0.20 * f + (rand() - 0.5) * 0.06;
+            INST[o + 11] = 0.52 + 0.30 * f + (rand() - 0.5) * 0.06;
+            INST[o + 12] = (0.18 + 1.55 * f) * (0.50 + 0.50 * e);
             INST[o + 13] = wd.phase;
         }
     })();
@@ -993,7 +996,7 @@ body {
             canvas.height = Math.round(H * dpr);
             canvas.style.width = W + 'px';
             canvas.style.height = H + 'px';
-            var px = Math.min((W * 0.80) / 2, (H * 0.94) / (HALF_H * 2));
+            var px = Math.min((W * 0.95) / 2, (H * 0.94) / (HALF_H * 2));
             S = px * dpr;
             CX = (W * dpr) / 2;
             CY = (H * dpr) / 2;
@@ -1027,7 +1030,7 @@ body {
             gl.uniform2f(U.view, 2 / sceneW, 2 / sceneH);
             gl.uniform3f(U.px, S, CX, CY);
             gl.uniform1f(U.yaw, yaw);
-            gl.uniform1f(U.focal, 3.4);
+            gl.uniform1f(U.focal, FOCAL);
             gl.uniform1f(U.time, secs);
             gl.uniform1f(U.flash, Math.min(1, secs / 1.1));
             gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, COUNT);
@@ -1076,8 +1079,8 @@ body {
             gl.uniform1i(CU.tex, 0);
             var passes = [
                 [0, 1, 1, 1, 1],
-                [2.1, 0.15, 1.0, 0.50, 0.82],
-                [4.2, 0.085, 1.0, 0.38, 0.74]
+                [2.1, 0.50, 1.0, 0.50, 0.82],
+                [4.2, 0.25, 1.0, 0.38, 0.74]
             ];
             for (var p = 0; p < passes.length; p += 1) {
                 gl.uniform1f(CU.lod, passes[p][0]);
@@ -1223,7 +1226,7 @@ body {
             canvas.height = Math.round(H * dpr);
             canvas.style.width = W + 'px';
             canvas.style.height = H + 'px';
-            S = Math.min((W * 0.80) / 2, (H * 0.94) / (HALF_H * 2)) * dpr;
+            S = Math.min((W * 0.95) / 2, (H * 0.94) / (HALF_H * 2)) * dpr;
         }
         function frame(now) {
             var dt = last ? Math.min(50, now - last) : 16;
@@ -1267,8 +1270,8 @@ body {
         '# a heart made of nothing but "I love you"',
         'PHRASES = [w for w in LANGUAGES if readable(w)]',
         'SIZE    = 0.0445    # the width of the heart is 2',
-        'STEP    = 0.0525    # one line of words every...',
-        'LAYERS  = 7         # ...seven layers deep',
+        'STEP    = 0.0460    # one line of words every...',
+        'LAYERS  = 2         # ...two layers deep',
         '',
         'def heart(t):',
         '    s = sin(t)',
