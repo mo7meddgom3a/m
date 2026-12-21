@@ -207,285 +207,174 @@ body {
         <div class="mh-code-track" id="track"></div>
     </section>
     <footer class="mh-made">made for mariam</footer>
-</main>
 <script>
 (function () {
     'use strict';
 
-    var TINTS = ['#4a0820', '#ff5f9e', '#ffe8f2'];
-    var WORD_FONT = '"Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif';
-
+    // Every language says the same three words. The heart is
+    // nothing but them: no outline, no fill, no glow behind it.
     var PHRASES = [
-        'I love you',
-        'بحبك',
-        'Te quiero',
-        "Je t'aime",
-        'Ich liebe dich',
-        'Ti amo',
-        'Eu te amo',
-        'Te amo',
-        'Я тебя люблю',
-        'Я тебе кохаю',
-        'Обичам те',
-        'Волим те',
-        'Мен сені жақсы көремін',
-        'Би чамд хайртай',
-        "Σ' αγαπώ",
-        'Seni seviyorum',
-        'میں تم سے پیار کرتا ہوں',
-        'دوستت دارم',
-        'אני אוהב אותך',
-        'Anh yêu em',
-        'Aku cinta kamu',
-        'Mahal kita',
-        'Nakupenda',
-        'Ik hou van jou',
-        'Jag älskar dig',
-        'Jeg elsker deg',
-        'Jeg elsker dig',
-        'Rakastan sinua',
-        'Kocham cię',
-        'Miluji tě',
-        'Ľúbim ťa',
-        'Szeretlek',
-        'Te iubesc',
-        'Volim te',
-        'Të dua',
-        'Mən səni sevirəm',
-        "T'estimo",
-        'Maite zaitut',
-        'Is breá liom tú',
-        "Rwy'n dy garu di",
-        'Ég elska þig',
-        'Ma armastan sind',
-        'Es mīlu tevi',
-        'Aš tave myliu',
-        'Ljubim te',
-        'Inħobbok',
-        'Mi amas vin',
-        'Ek is lief vir jou',
-        'Ngiyakuthanda',
-        'Ndiyakuthanda',
-        'Ke a o rata',
-        'Mwen renmen ou'
+        'I love you', 'Te amo', 'Te quiero', 'Eu te amo', 'Ti amo', 'Amo te',
+        "Je t'aime", 'Ich liebe dich', 'Jag älskar dig', 'Jeg elsker deg',
+        'Jeg elsker dig', 'Ik hou van jou', 'Ek is lief vir jou',
+        'Is breá liom thú', 'Gráím thú', 'Tha gaol agam ort', 'Rakastan sinua',
+        'Ma armastan sind', 'Es mīlu tevi', 'Aš tave myliu', 'Szeretlek',
+        'Te iubesc', 'Kocham cię', 'Miluji tě', 'Ľúbim ťa', 'Volim te',
+        'Ljubim te', 'Të dua', 'Mən səni sevirəm', 'Seni seviyorum',
+        "Σ' αγαπώ", "T'estimo", 'Maite zaitut', 'Ég elska þig', 'Inħobbok',
+        'Mi amas vin', 'Nakupenda', 'Ngiyakuthanda', 'Ndiyakuthanda',
+        'Ke a o rata', 'Ndinokuda', 'Mwen renmen ou', 'Mo nifẹ rẹ',
+        'Ina sonka', 'Nalingi yo', 'Ez te hez dikim', 'Aloha au ia ʻoe',
+        'Я тебя люблю', 'Я тебе кохаю', 'Я цябе кахаю', 'Обичам те',
+        'Волим те', 'Мен сені жақсы көремін', 'Би чамд хайртай',
+        'Мен сени сүйөм', 'Мен сени жакшы көрөм',
+        'أحبك', 'بحبك', 'أحبكِ', 'אני אוהב אותך', 'אני אוהבת אותך',
+        'دوستت دارم', 'میں تم سے پیار کرتا ہوں',
+        'मैं तुमसे प्यार करता हूँ', 'আমি তোমাকে ভালোবাসি',
+        'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ', 'હું તને પ્રેમ કરું છું',
+        'நான் உன்னை காதலிக்கிறேன்', 'నేను నిన్ను ప్రేమిస్తున్నాను',
+        'ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ', 'ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു',
+        'මම ඔයාට ආදරෙයි', 'ฉันรักคุณ', 'ຂ້ອຍຮັກເຈົ້າ',
+        'ខ្ញុំស្រលាញ់អ្នក', 'မင်းကိုချစ်တယ်',
+        'Anh yêu em', 'Em yêu anh', 'Aku cinta kamu', 'Saya cintakan awak',
+        'Mahal kita', 'Iniibig kita', '我爱你', '我愛你', '愛してる',
+        '사랑해', '사랑합니다'
     ];
 
-    var SOURCE = [
-        '// a heart, made of maths and its words',
-        "const PHRASES = 52;  // one for every language",
-        'const SQUEEZE = 0.94;',
-        '',
-        'function curve(t) {',
-        '  const s = Math.sin(t);',
-        '  return {',
-        '    x: (16 * s * s * s) / 14 * SQUEEZE,',
-        '    y: (13 * Math.cos(t)',
-        '        - 5 * Math.cos(2 * t)',
-        '        - 2 * Math.cos(3 * t)',
-        '        - Math.cos(4 * t)) / 14,',
-        '  };',
-        '}',
-        '',
-        '// one closed outline, then measured',
-        '// so that it fills its box exactly',
-        'const outline = [];',
-        'for (let i = 0; i < 720; i += 1) {',
-        '  const t = i / 720 * Math.PI * 2;',
-        '  outline.push(curve(t));',
-        '}',
-        'const box = bounds(outline);',
-        '',
-        '// the body is that outline given a depth:',
-        '// deepest in the middle, nothing at the rim,',
-        '// so every slice through it is the same heart',
-        '// and it narrows into a thin heart, never',
-        '// into an egg, as far as it turns',
-        'const depth = pillow(outline, DEPTH);',
-        '',
-        '// one row of phrases for every height of the',
-        '// body, as wide as the heart is at that height,',
-        '// so the lines themselves draw the shape',
-        'const rows = [];',
-        'for (let z = TOP; z > BOTTOM; z -= STEP) {',
-        '  const span = widthAt(outline, z);',
-        '  rows.push({',
-        '    at: { x: 0, z },',
-        '    width: span,',
-        '    text: longest(PHRASES, span),',
-        '  });',
-        '}',
-        '',
-        '// the outline is the silhouette of the solid:',
-        '// the furthest point of the surface in every',
-        '// direction, so the rim belongs to the body',
-        'function silhouette(yaw) {',
-        '  return rays.map((ray) => furthest(surface, ray, yaw));',
-        '}',
-        '',
-        '// a turn about the vertical axis, then a',
-        '// pinhole: the near face grows, the far face',
-        '// sinks behind the body and dims',
-        'function project(p, yaw) {',
-        '  const X = p.x * Math.cos(yaw) - p.y * Math.sin(yaw);',
-        '  const d = p.x * Math.sin(yaw) + p.y * Math.cos(yaw);',
-        '  const k = FOCAL / (FOCAL - d);',
-        '  return { x: cx + X * k, y: cy - p.z * k, depth: d };',
-        '}',
-        '',
-        '// the same outline, stroked wide and faint,',
-        '// is the whole glow of the thing',
-        'const RINGS = [[30, 0.04], [14, 0.1], [5, 0.3]];',
-        "const pink = (a) => 'rgba(255,63,140,' + a + ')';",
-        '',
-        'function glow(ctx, rim) {',
-        "  ctx.globalCompositeOperation = 'lighter';",
-        '  for (const [width, alpha] of RINGS) {',
-        '    ctx.lineWidth = width;',
-        '    ctx.strokeStyle = pink(alpha);',
-        '    ctx.stroke(rim);',
-        '  }',
-        '}',
-        '',
-        'function frame(now) {',
-        '  const yaw = turn(now);      // never stops',
-        '  const beat = pulse(now);',
-        '  const rim = silhouette(yaw);',
-        '',
-        "  ctx.fillStyle = '#000000';",
-        '  ctx.fillRect(0, 0, width, height);',
-        '',
-        '  glow(ctx, rim);',
-        '  body(ctx, rim);',
-        '',
-        '  for (const word of words) {',
-        '    const p = project(word.at, yaw);',
-        '    const face = sprite(word.text);',
-        '    const near = facing(p.depth);',
-        '',
-        '    ctx.globalAlpha = depth(p.depth) * grain(word);',
-        '    ctx.drawImage(face, p.x, p.y, near.w, near.h);',
-        '  }',
-        '',
-        '  // the rim: thin, bright, the shape itself',
-        "  ctx.globalCompositeOperation = 'source-over';",
-        '  ctx.lineWidth = 1.6;',
-        "  ctx.strokeStyle = 'rgba(255, 228, 240, 0.9)';",
-        '  ctx.stroke(rim);',
-        '',
-        '  requestAnimationFrame(frame);',
-        '}',
-        '',
-        '// the lines are level and readable: only',
-        '// their place on the turning body moves',
-        'drawLines(yaw);',
-        'requestAnimationFrame(frame);'
-    ].join('\n');
+    var FONT = '"Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif';
 
-    // ---- the solid ---------------------------------------------------------
-    //
-    // The heart is the familiar curve, given a shallow
-    // thickness: inside the outline the body is raised to a
-    // rounded depth, deepest in the middle and zero at the
-    // edge. Every slice through it is the same heart, so it
-    // narrows towards a thin heart as it turns instead of
-    // rounding off into an egg.
+    // ---- glyphs the phone actually has -------------------------------
+    // A word that would render as an empty box is dropped before it can
+    // ever reach the atlas, so nothing on the page is a tofu.
+    var probe = document.createElement('canvas');
+    probe.width = 64;
+    probe.height = 64;
+    var pctx = probe.getContext('2d', { willReadFrequently: true });
+    var tofu = '';
 
-    var SQUEEZE = 0.94;
-    var DEPTH = 0.27;
-
-    function heartPoint(t) {
-        var s = Math.sin(t);
-        return {
-            x: ((16 * s * s * s) / 14) * SQUEEZE,
-            z: (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 14
-        };
+    function ink(ch) {
+        if (!pctx) return true;
+        pctx.clearRect(0, 0, 64, 64);
+        pctx.font = '40px ' + FONT;
+        pctx.textAlign = 'center';
+        pctx.textBaseline = 'middle';
+        pctx.fillStyle = '#fff';
+        pctx.fillText(ch, 32, 32);
+        var d = pctx.getImageData(0, 0, 64, 64).data;
+        var n = 0;
+        var h = 0;
+        for (var i = 3; i < d.length; i += 4) {
+            if (d[i] > 8) {
+                n += 1;
+                h = (h * 31 + i) % 2147483647;
+            }
+        }
+        return n === 0 ? 'blank' : String(n) + ':' + h;
     }
 
+    if (pctx) {
+        tofu = ink('\uE000');
+        if (tofu === 'blank') tofu = '';
+    }
+
+    var SEEN = {};
+
+    function readable(text) {
+        for (var i = 0; i < text.length; i += 1) {
+            var ch = text.charAt(i);
+            if (ch === ' ') continue;
+            var key = SEEN[ch];
+            if (key === undefined) {
+                key = ink(ch);
+                SEEN[ch] = key;
+            }
+            if (key === 'blank' || (tofu && key === tofu)) return false;
+        }
+        return true;
+    }
+
+    var WORDS = PHRASES.filter(readable);
+
+    // ---- the body of the heart --------------------------------------
+    // A closed curve, measured, centred. Inside it every point gets a
+    // depth that is fat in the middle and goes to nothing at the rim,
+    // so the thing is a solid and not a picture of one.
     var RIM = [];
-    for (var ri = 0; ri < 360; ri += 1) RIM.push(heartPoint((ri / 360) * Math.PI * 2));
-
-    var BOUNDS = (function () {
-        var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-        RIM.forEach(function (p) {
-            if (p.x < minX) minX = p.x;
-            if (p.x > maxX) maxX = p.x;
-            if (p.z < minZ) minZ = p.z;
-            if (p.z > maxZ) maxZ = p.z;
+    var i0;
+    for (i0 = 0; i0 < 480; i0 += 1) {
+        var tt = (i0 / 480) * Math.PI * 2;
+        var sn = Math.sin(tt);
+        RIM.push({
+            x: (16 * sn * sn * sn) / 16,
+            y: (13 * Math.cos(tt) - 5 * Math.cos(2 * tt) - 2 * Math.cos(3 * tt) - Math.cos(4 * tt)) / 16
         });
-        return { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ };
-    })();
+    }
 
-    var K = 2 / (BOUNDS.maxX - BOUNDS.minX);
-    var MX = (BOUNDS.minX + BOUNDS.maxX) / 2;
-    var MZ = (BOUNDS.minZ + BOUNDS.maxZ) / 2;
-    var HALF_W = 1;
-    var HALF_H = ((BOUNDS.maxZ - BOUNDS.minZ) * K) / 2;
-
-    var EDGE = RIM.map(function (p) {
-        return { x: (p.x - MX) * K, z: (p.z - MZ) * K };
+    var BOX = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    RIM.forEach(function (p) {
+        if (p.x < BOX.x0) BOX.x0 = p.x;
+        if (p.x > BOX.x1) BOX.x1 = p.x;
+        if (p.y < BOX.y0) BOX.y0 = p.y;
+        if (p.y > BOX.y1) BOX.y1 = p.y;
     });
 
-    function insideHeart(x, z) {
+    var SC = 2 / (BOX.x1 - BOX.x0);
+    var MIDX = (BOX.x0 + BOX.x1) / 2;
+    var MIDY = (BOX.y0 + BOX.y1) / 2;
+    var EDGE = RIM.map(function (p) {
+        return { x: (p.x - MIDX) * SC, y: (p.y - MIDY) * SC };
+    });
+    var HALF_W = 1;
+    var HALF_H = ((BOX.y1 - BOX.y0) * SC) / 2;
+    var THICK = 0.19;
+
+    function inside(x, y) {
         var hit = false;
         for (var i = 0, j = EDGE.length - 1; i < EDGE.length; j = i, i += 1) {
             var a = EDGE[i];
             var b = EDGE[j];
-            if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) hit = !hit;
+            if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
         }
         return hit;
     }
 
-    // how deep the body is at a point inside the outline:
-    // zero at the edge, deepest where the outline is
-    // furthest away, rounded in between
-    var GRID = 60;
-    var FIELD = (function () {
-        var dx = (HALF_W * 2) / GRID;
-        var dz = (HALF_H * 2) / GRID;
-        var dist = new Float32Array(GRID * GRID);
-        var maxD = 0;
-        for (var i = 0; i < GRID; i += 1) {
-            for (var j = 0; j < GRID; j += 1) {
-                var x = -HALF_W + (i + 0.5) * dx;
-                var z = -HALF_H + (j + 0.5) * dz;
-                if (!insideHeart(x, z)) {
-                    dist[j * GRID + i] = -1;
+    // how far the rim is from a point inside the body, and with it how
+    // much room the body has to be thick there
+    var GRID = 128;
+    var FIELD = new Float32Array(GRID * GRID);
+    var DMAX = 0.0001;
+    (function buildField() {
+        var i, j, k;
+        for (j = 0; j < GRID; j += 1) {
+            for (i = 0; i < GRID; i += 1) {
+                var x = -HALF_W + ((i + 0.5) / GRID) * HALF_W * 2;
+                var y = -HALF_H + ((j + 0.5) / GRID) * HALF_H * 2;
+                if (!inside(x, y)) {
+                    FIELD[j * GRID + i] = -1;
                     continue;
                 }
-                var best = Infinity;
-                for (var k = 0; k < EDGE.length; k += 1) {
-                    var ex = x - EDGE[k].x;
-                    var ez = z - EDGE[k].z;
-                    var d2 = ex * ex + ez * ez;
+                var best = 1e9;
+                for (k = 0; k < EDGE.length; k += 1) {
+                    var dx = x - EDGE[k].x;
+                    var dy = y - EDGE[k].y;
+                    var d2 = dx * dx + dy * dy;
                     if (d2 < best) best = d2;
                 }
                 best = Math.sqrt(best);
-                dist[j * GRID + i] = best;
-                if (best > maxD) maxD = best;
+                FIELD[j * GRID + i] = best;
+                if (best > DMAX) DMAX = best;
             }
         }
-        var out = new Float32Array(GRID * GRID);
-        for (var m = 0; m < out.length; m += 1) {
-            var d = dist[m];
-            if (d < 0) {
-                out[m] = -1;
-                continue;
-            }
-            var s = Math.min(1, d / maxD);
-            out[m] = DEPTH * Math.sqrt(Math.max(0, 2 * s - s * s));
-        }
-        return out;
     })();
 
-    // depth of the body at a point, bilinear over the field
-    function depthAt(x, z) {
+    function rimDist(x, y) {
         var fx = ((x + HALF_W) / (HALF_W * 2)) * GRID - 0.5;
-        var fz = ((z + HALF_H) / (HALF_H * 2)) * GRID - 0.5;
-        if (fx < 0 || fz < 0 || fx > GRID - 1 || fz > GRID - 1) return -1;
+        var fy = ((y + HALF_H) / (HALF_H * 2)) * GRID - 0.5;
+        if (fx < 0 || fy < 0 || fx > GRID - 1 || fy > GRID - 1) return -1;
         var i = Math.floor(fx);
-        var j = Math.floor(fz);
+        var j = Math.floor(fy);
         var tx = fx - i;
-        var tz = fz - j;
+        var ty = fy - j;
         var i1 = Math.min(GRID - 1, i + 1);
         var j1 = Math.min(GRID - 1, j + 1);
         var a = FIELD[j * GRID + i];
@@ -493,629 +382,728 @@ body {
         var c = FIELD[j1 * GRID + i];
         var d = FIELD[j1 * GRID + i1];
         if (a < 0 || b < 0 || c < 0 || d < 0) return -1;
-        return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
+        return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
     }
 
-    var EXTENT = { x: HALF_W, zMin: -HALF_H, zMax: HALF_H, y: DEPTH, w: HALF_W * 2, h: HALF_H * 2, mid: 0 };
-
-    // the surface turns away from you where its depth stops
-    // rising, so the normal comes from the slope of the depth
-    function normalAt(x, y, z) {
-        var e = 0.012;
-        var tx = (depthAt(x + e, z) - depthAt(x - e, z)) / (2 * e);
-        var tz = (depthAt(x, z + e) - depthAt(x, z - e)) / (2 * e);
-        var nx = -tx;
-        var ny = y >= 0 ? 1 : -1;
-        var nz = -tz;
-        var len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-        return { x: nx / len, y: ny / len, z: nz / len };
+    // the depth of the body at a point: nothing at the rim, deepest
+    // where the rim is furthest away, rounded in between
+    function depthAt(x, y) {
+        var d = rimDist(x, y);
+        if (d < 0) return -1;
+        return THICK * Math.sqrt(Math.min(1, d / (DMAX * 0.62)));
     }
 
-    function makeSprite(text, color, px, dpr) {
-        var pad = Math.ceil(px * 0.45);
-        var probe = document.createElement('canvas').getContext('2d');
-        var textWidth = px * 7;
-        if (probe) {
-            probe.font = px + 'px ' + WORD_FONT;
-            textWidth = probe.measureText(text).width;
+    // where the body is solid along a row: one run in the belly, two
+    // in the lobes at the top
+    function spansAt(y) {
+        var out = [];
+        var open = null;
+        var n = 200;
+        for (var i = 0; i <= n; i += 1) {
+            var x = -HALF_W + (i / n) * HALF_W * 2;
+            if (inside(x, y)) {
+                if (open === null) open = x;
+            } else if (open !== null) {
+                out.push([open, x]);
+                open = null;
+            }
         }
-        var w = Math.ceil(textWidth + pad * 2);
-        var h = Math.ceil(px * 2 + pad);
+        if (open !== null) out.push([open, HALF_W]);
+        return out;
+    }
+
+    var rand = (function () {
+        var s = 1234567;
+        return function () {
+            s = (s * 1103515245 + 12345) % 2147483648;
+            return s / 2147483648;
+        };
+    })();
+
+    // ---- the words, packed -------------------------------------------
+    // Every phrase is drawn once into one atlas, then the heart is
+    // filled row after row, layer after layer, until the volume is
+    // full. Nothing is drawn but text.
+    var ATLAS_FONT = 46;
+    var CELL_H = Math.round(ATLAS_FONT * 1.62);
+    var PAD = 6;
+    var atlas = document.createElement('canvas');
+    atlas.width = 2048;
+    atlas.height = 2048;
+    var actx = atlas.getContext('2d');
+    var GLYPH = [];
+    var ATLAS_OK = false;
+
+    if (actx) {
+        actx.font = '300 ' + ATLAS_FONT + 'px ' + FONT;
+        actx.textBaseline = 'alphabetic';
+        actx.fillStyle = '#ffffff';
+        var px = PAD;
+        var py = PAD;
+        var rowH = CELL_H + PAD * 2;
+        ATLAS_OK = true;
+        WORDS.forEach(function (text, idx) {
+            var w = Math.ceil(actx.measureText(text).width);
+            if (w <= 0) return;
+            if (px + w + PAD * 2 > atlas.width) {
+                px = PAD;
+                py += rowH;
+            }
+            if (py + rowH > atlas.height) {
+                ATLAS_OK = false;
+                return;
+            }
+            actx.fillText(text, px + PAD, py + PAD + ATLAS_FONT * 1.14);
+            GLYPH[idx] = {
+                text: text,
+                u0: (px + PAD) / atlas.width,
+                v0: (py + PAD) / atlas.height,
+                u1: (px + PAD + w) / atlas.width,
+                v1: (py + PAD + CELL_H) / atlas.height,
+                cw: w,
+                ch: CELL_H
+            };
+            px += w + PAD * 2;
+        });
+    }
+
+    // the phrases that made it into the atlas, in packing order
+    var LIVE = [];
+    WORDS.forEach(function (text, idx) {
+        if (GLYPH[idx]) LIVE.push(GLYPH[idx]);
+    });
+
+    var BASE = 0.0600;
+    var STEP = 0.0465;
+    var LAYERS = 10;
+    var WORDS_AT = [];
+
+    (function layout() {
+        var hist = [];
+        var L, y, row;
+
+        function pick(size, deep) {
+            var guard = 0;
+            var pick = 0;
+            do {
+                pick = Math.floor(rand() * LIVE.length);
+                guard += 1;
+            } while (guard < 8 && hist.indexOf(pick) >= 0);
+            hist.push(pick);
+            if (hist.length > 9) hist.shift();
+            var g = LIVE[pick];
+            if (!g || g.cw <= 0) return null;
+            var scale = size / ATLAS_FONT;
+            if (g.cw * scale > 0.72) return null;
+            return { g: g, w: g.cw * scale, h: g.ch * scale };
+        }
+
+        for (L = 0; L < LAYERS; L += 1) {
+            var zf = LAYERS === 1 ? 0 : (L / (LAYERS - 1)) * 2 - 1;
+            var off = (rand() - 0.5) * STEP * 0.85;
+            row = 0;
+            for (y = HALF_H - STEP * 0.55 + off; y > -HALF_H + STEP * 0.2; y -= STEP) {
+                row += 1;
+                var spans = spansAt(y);
+                for (var s = 0; s < spans.length; s += 1) {
+                    var x0 = spans[s][0];
+                    var x1 = spans[s][1];
+                    if (x1 - x0 < 0.05) continue;
+                    var cursor = x0 + rand() * 0.03;
+                    var guard = 0;
+                    while (cursor < x1 - 0.02 && guard < 60) {
+                        guard += 1;
+                        var cx = cursor;
+                        var deep = rimDist(cx, y);
+                        if (deep < 0) {
+                            cursor += 0.05;
+                            continue;
+                        }
+                        var big = rand();
+                        var size = BASE;
+                        if (deep > DMAX * 0.34 && big > 0.80) size = BASE * (1.55 + rand() * 0.85);
+                        else if (deep > DMAX * 0.18 && big > 0.60) size = BASE * (1.16 + rand() * 0.30);
+                        else size = BASE * (0.86 + rand() * 0.2);
+                        var word = pick(size, deep);
+                        if (!word) {
+                            cursor += 0.04;
+                            continue;
+                        }
+                        var wcx = cursor + word.w / 2;
+                        if (rimDist(wcx, y) < 0) {
+                            cursor += 0.045;
+                            continue;
+                        }
+                        var depth = depthAt(wcx, y);
+                        var z = depth * (zf * 0.92 + (rand() - 0.5) * 0.13);
+                        var edge = Math.min(1, rimDist(wcx, y) / 0.075);
+                        WORDS_AT.push({
+                            x: wcx,
+                            y: y,
+                            z: z,
+                            w: word.w,
+                            h: word.h,
+                            g: word.g,
+                            front: 0.5 + zf * 0.5,
+                            edge: edge,
+                            phase: rand() * Math.PI * 2
+                        });
+                        cursor += word.w * (0.76 + rand() * 0.18) + 0.001 + rand() * 0.005;
+                    }
+                }
+            }
+        }
+    })();
+
+    // ---- drawn ------------------------------------------------------
+    // The words are quads on the GPU, additive, so a crowd of them is
+    // brighter than one of them and the glow is the crowd itself.
+    var VS_WORD = [
+        '#version 300 es',
+        'in vec3 a_pos;',
+        'in vec2 a_size;',
+        'in vec4 a_uv;',
+        'in vec4 a_col;',
+        'in float a_phase;',
+        'in vec2 a_corner;',
+        'uniform vec2 u_view;',
+        'uniform vec3 u_px;',
+        'uniform float u_yaw;',
+        'uniform float u_focal;',
+        'uniform float u_time;',
+        'uniform float u_flash;',
+        'uniform vec2 u_mask;',
+        'out vec2 v_uv;',
+        'out vec4 v_col;',
+        'out vec2 v_mask;',
+        'void main() {',
+        '  float c = cos(u_yaw);',
+        '  float s = sin(u_yaw);',
+        '  vec3 q = vec3(a_pos.x * c - a_pos.z * s, a_pos.y, a_pos.x * s + a_pos.z * c);',
+        '  float k = u_focal / max(0.05, u_focal - q.z);',
+        '  vec2 p = vec2(u_px.y + q.x * k * u_px.x, u_px.z - q.y * k * u_px.x);',
+        '  vec2 corner = a_corner * a_size * k * u_px.x;',
+        '  vec2 px = p + corner;',
+        '  gl_Position = vec4(px.x * u_view.x - 1.0, 1.0 - px.y * u_view.y, 0.0, 1.0);',
+        '  v_uv = vec2(mix(a_uv.x, a_uv.z, (a_corner.x + 1.0) * 0.5), mix(a_uv.y, a_uv.w, (a_corner.y + 1.0) * 0.5));',
+        '  float lx = corner.x / max(0.22, abs(cos(u_yaw)));',
+        '  vec2 at = a_pos.xy + vec2(lx, -corner.y) / max(0.001, k * u_px.x);',
+        '  v_mask = vec2(at.x * 0.5 + 0.5, 0.5 - at.y * u_mask.y);',
+        '  float tw = 0.78 + 0.22 * sin(u_time * 1.7 + a_phase);',
+        '  v_col = vec4(a_col.rgb, a_col.a * tw * u_flash);',
+        '}'
+    ].join('\n');
+
+    var FS_WORD = [
+        '#version 300 es',
+        'precision mediump float;',
+        'in vec2 v_uv;',
+        'in vec4 v_col;',
+        'in vec2 v_mask;',
+        'uniform sampler2D u_tex;',
+        'uniform sampler2D u_sdf;',
+        'out vec4 outColor;',
+        'void main() {',
+        '  float a = texture(u_tex, v_uv).a * v_col.a;',
+        '  float d = (texture(u_sdf, v_mask).r * 2.0 - 1.0) * 0.25;',
+        '  a *= smoothstep(-0.012, 0.045, d);',
+        '  if (a < 0.003) discard;',
+        '  outColor = vec4(v_col.rgb * a, a);',
+        '}'
+    ].join('\n');
+
+    var VS_QUAD = [
+        '#version 300 es',
+        'in vec2 a_corner;',
+        'out vec2 v_local;',
+        'void main() {',
+        '  v_local = a_corner;',
+        '  gl_Position = vec4(a_corner, 0.0, 1.0);',
+        '}'
+    ].join('\n');
+
+    var FS_COPY = [
+        '#version 300 es',
+        'precision mediump float;',
+        'in vec2 v_local;',
+        'uniform sampler2D u_tex;',
+        'uniform float u_lod;',
+        'uniform float u_gain;',
+        'uniform vec3 u_tint;',
+        'out vec4 outColor;',
+        'void main() {',
+        '  vec4 c = textureLod(u_tex, v_local * 0.5 + 0.5, u_lod);',
+        '  outColor = c * u_gain * vec4(u_tint, 1.0);',
+        '}'
+    ].join('\n');
+
+    var VS_STAR = [
+        '#version 300 es',
+        'in vec2 a_corner;',
+        'in vec2 a_at;',
+        'in float a_size;',
+        'in float a_tw;',
+        'uniform vec2 u_view;',
+        'out vec2 v_local;',
+        'out float v_tw;',
+        'void main() {',
+        '  v_local = a_corner;',
+        '  v_tw = a_tw;',
+        '  vec2 px = a_at + a_corner * a_size;',
+        '  gl_Position = vec4(px.x * u_view.x - 1.0, 1.0 - px.y * u_view.y, 0.0, 1.0);',
+        '}'
+    ].join('\n');
+
+    var FS_STAR = [
+        '#version 300 es',
+        'precision mediump float;',
+        'in vec2 v_local;',
+        'in float v_tw;',
+        'out vec4 outColor;',
+        'void main() {',
+        '  float ax = abs(v_local.x);',
+        '  float ay = abs(v_local.y);',
+        '  float r = length(v_local);',
+        '  float spike = exp(-ay * 20.0) * exp(-ax * 2.2) + exp(-ax * 20.0) * exp(-ay * 2.2);',
+        '  float core = exp(-r * r * 16.0);',
+        '  float a = (spike * 0.85 + core) * (1.0 - smoothstep(0.72, 1.0, r));',
+        '  if (a < 0.004) discard;',
+        '  outColor = vec4(vec3(1.0, 0.94, 0.98) * a * v_tw, a * v_tw);',
+        '}'
+    ].join('\n');
+
+    function shader(gl, type, src) {
+        var sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            return null;
+        }
+        return sh;
+    }
+
+    function program(gl, vs, fs) {
+        var a = shader(gl, gl.VERTEX_SHADER, vs);
+        var b = shader(gl, gl.FRAGMENT_SHADER, fs);
+        if (!a || !b) return null;
+        var p = gl.createProgram();
+        gl.attachShader(p, a);
+        gl.attachShader(p, b);
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+        return p;
+    }
+
+
+    // ---- the silhouette, as a field --------------------------------
+    // The words are cut where the body ends, so the edge of the heart
+    // is the edge of the packing and not a line drawn round it.
+    var MASK_N = 192;
+    var MASK_MAX = 0.25;
+    var MASK = (function () {
         var c = document.createElement('canvas');
-        c.width = Math.max(1, Math.ceil(w * dpr));
-        c.height = Math.max(1, Math.ceil(h * dpr));
-        var g = c.getContext('2d');
-        if (g) {
-            g.scale(dpr, dpr);
-            g.font = px + 'px ' + WORD_FONT;
-            g.textAlign = 'center';
-            g.textBaseline = 'middle';
-            g.shadowColor = 'rgba(255, 84, 152, 0.55)';
-            g.shadowBlur = px * 0.55;
-            g.fillStyle = color;
-            g.fillText(text, w / 2, h / 2);
-            g.fillText(text, w / 2, h / 2);
+        c.width = MASK_N;
+        c.height = MASK_N;
+        var g = c.getContext('2d', { willReadFrequently: true });
+        if (!g) return null;
+        g.fillStyle = '#000';
+        g.fillRect(0, 0, MASK_N, MASK_N);
+        g.fillStyle = '#fff';
+        g.beginPath();
+        for (var i = 0; i < EDGE.length; i += 1) {
+            var px = (EDGE[i].x + 1) * 0.5 * (MASK_N - 1);
+            var py = (0.5 - EDGE[i].y / (2 * HALF_H)) * (MASK_N - 1);
+            if (i) g.lineTo(px, py);
+            else g.moveTo(px, py);
         }
-        return { c: c, w: w, h: h };
-    }
+        g.closePath();
+        g.fill();
+        var img = g.getImageData(0, 0, MASK_N, MASK_N).data;
+        var n = MASK_N * MASK_N;
+        var din = new Float32Array(n);
+        var dout = new Float32Array(n);
+        var BIG = 1e6;
+        for (var k = 0; k < n; k += 1) {
+            var solid = img[k * 4] > 127;
+            din[k] = solid ? BIG : 0;
+            dout[k] = solid ? 0 : BIG;
+        }
+        function chamfer(d) {
+            var i, j, o, best, v;
+            for (j = 1; j < MASK_N - 1; j += 1) {
+                for (i = 1; i < MASK_N - 1; i += 1) {
+                    o = j * MASK_N + i;
+                    best = d[o];
+                    v = d[o - MASK_N - 1] + 1.4142;
+                    if (v < best) best = v;
+                    v = d[o - MASK_N] + 1;
+                    if (v < best) best = v;
+                    v = d[o - MASK_N + 1] + 1.4142;
+                    if (v < best) best = v;
+                    v = d[o - 1] + 1;
+                    if (v < best) best = v;
+                    d[o] = best;
+                }
+            }
+            for (j = MASK_N - 2; j >= 1; j -= 1) {
+                for (i = MASK_N - 2; i >= 1; i -= 1) {
+                    o = j * MASK_N + i;
+                    best = d[o];
+                    v = d[o + MASK_N + 1] + 1.4142;
+                    if (v < best) best = v;
+                    v = d[o + MASK_N] + 1;
+                    if (v < best) best = v;
+                    v = d[o + MASK_N - 1] + 1.4142;
+                    if (v < best) best = v;
+                    v = d[o + 1] + 1;
+                    if (v < best) best = v;
+                    d[o] = best;
+                }
+            }
+        }
+        chamfer(din);
+        chamfer(dout);
+        var cell = 2 / (MASK_N - 1);
+        var out = new Uint8Array(n);
+        for (var m = 0; m < n; m += 1) {
+            var dist = (din[m] < 1e5 ? din[m] : -dout[m]) * cell;
+            var t = 0.5 + dist / (MASK_MAX * 2);
+            out[m] = Math.max(0, Math.min(255, Math.round(t * 255)));
+        }
+        return { data: out, n: MASK_N };
+    })();
 
-    // ---- the heart ---------------------------------------------------------
+    var COUNT = WORDS_AT.length;
+    var INST = new Float32Array(COUNT * 14);
+    (function packWords() {
+        for (var i = 0; i < COUNT; i += 1) {
+            var wd = WORDS_AT[i];
+            var o = i * 14;
+            INST[o] = wd.x;
+            INST[o + 1] = wd.y;
+            INST[o + 2] = wd.z;
+            INST[o + 3] = wd.w;
+            INST[o + 4] = wd.h;
+            INST[o + 5] = wd.g.u0;
+            INST[o + 6] = wd.g.v0;
+            INST[o + 7] = wd.g.u1;
+            INST[o + 8] = wd.g.v1;
+            var f = wd.front;
+            var e = wd.edge;
+            INST[o + 9] = 1.0;
+            INST[o + 10] = 0.42 + 0.58 * f;
+            INST[o + 11] = 0.60 + 0.40 * f;
+            INST[o + 12] = (0.042 + 0.082 * f) * (0.22 + 0.78 * e);
+            INST[o + 13] = wd.phase;
+        }
+    })();
+
+    var STARS = [];
+    (function makeStars() {
+        var n = 26;
+        for (var i = 0; i < n; i += 1) {
+            STARS.push({
+                x: rand(),
+                y: rand(),
+                size: 3 + rand() * 9,
+                rate: 0.4 + rand() * 1.5,
+                phase: rand() * Math.PI * 2
+            });
+        }
+    })();
 
     function initHeart() {
         var hero = document.getElementById('hero');
         var canvas = document.getElementById('canvas');
         if (!hero || !canvas) return;
-        var ctx = canvas.getContext('2d');
-        if (!ctx) return;
 
         canvas.setAttribute(
             'aria-label',
-            'A heart of "I love you" in ' + PHRASES.length +
-                ' languages: a solid turning slowly about its own vertical axis. Drag to take hold of the turn, tap for sparks.'
+            'A heart of "I love you" in ' + LIVE.length +
+                ' languages, made of nothing but the words themselves, turning slowly about its own axis. Drag to take hold of the turn, tap for sparks.'
         );
 
+        var gl = canvas.getContext('webgl2', {
+            antialias: false,
+            alpha: false,
+            depth: false,
+            premultipliedAlpha: false,
+            powerPreference: 'high-performance'
+        });
+
         var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var width = 0, height = 0, dpr = 1;
-        var cx = 0, cy = 0, S = 1, heartW = 0, heartH = 0;
-        var ZMID = EXTENT.mid;
-        var CAM = 3.4;
-        var sprites = [];
-        var words = [];
-        var rows = [];
-        var shell = [];
-        var stars = [];
+        var W = 1, H = 1, dpr = 1, S = 1, CX = 0, CY = 0;
+        var yaw = 0, yawVel = 0, extra = 0, spin = 0;
+        var dragging = false, lastX = 0, downT = 0, moved = 0, lastMoveT = 0;
         var sparks = [];
-        var flash = null;
-        var yaw = 0, yawVel = 0, phase = 0, extra = 0;
+        var t0 = performance.now();
         var raf = 0, last = 0;
-        var dragging = false, lastX = 0, downT = 0, moved = 0, startY = 0, lastMoveT = 0;
-        var outlineYaw = null;
-        var outline = [];
-        var zTop = EXTENT.zMax;
-        var zBot = EXTENT.zMin;
 
-        var AMP = 0.6;
-        var OMEGA = 0.58;
-        var RAYS = 240;
-        var WORD_H = 0.30;
-
-        function normalise(v) {
-            var len = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) || 1;
-            return { x: v.x / len, y: v.y / len, z: v.z / len };
+        if (!gl || !ATLAS_OK || COUNT === 0) {
+            paintFallback(canvas, hero);
+            return;
         }
 
-        // a word on the surface is laid flat against it:
-        // upright on the face, foreshortened at the edge,
-        // mirrored once the face has turned away
-        function frameAt(p) {
-            var n = normalAt(p.x, p.y, p.z);
-            var v = { x: -n.x * n.z, y: -n.y * n.z, z: 1 - n.z * n.z };
-            if (Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) < 0.12) {
-                v = normalise({ x: -n.z, y: 0, z: n.x });
-            } else {
-                v = normalise(v);
-            }
-            var u = normalise({
-                x: n.y * v.z - n.z * v.y,
-                y: n.z * v.x - n.x * v.z,
-                z: n.x * v.y - n.y * v.x
-            });
-            return { u: u, v: v };
+        var progWord = program(gl, VS_WORD, FS_WORD);
+        var progCopy = program(gl, VS_QUAD, FS_COPY);
+        var progStar = program(gl, VS_STAR, FS_STAR);
+        if (!progWord || !progCopy || !progStar) {
+            paintFallback(canvas, hero);
+            return;
         }
 
-        // ---- the phrases that draw the shape ------------------------------
-        //
-        // Whole phrases, level and readable, laid in rows across the face of
-        // the solid. Each row takes the longest phrase that fits the width of
-        // the heart at that height, so the lines themselves are the shape:
-        // two short ones in the lobes at the top, the widest ones through the
-        // middle, shortening again down to the point. Every row is measured
-        // against the face, so as the body turns the words turn with it and
-        // never run past the rim.
+        var tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 4);
+        gl.generateMipmap(gl.TEXTURE_2D);
 
-        var spriteCache = {};
-        var widths48 = [];
+        var sdfTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, sdfTex);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, MASK.n, MASK.n, 0, gl.RED, gl.UNSIGNED_BYTE, MASK.data);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-        function measure48() {
-            if (widths48.length) return;
-            var box = document.createElement('span');
-            box.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
-            box.style.fontFamily = WORD_FONT;
-            box.style.fontSize = '48px';
-            document.body.appendChild(box);
-            widths48 = PHRASES.map(function (text) {
-                box.textContent = text;
-                return box.getBoundingClientRect().width || text.length * 22;
-            });
-            document.body.removeChild(box);
+        var quadBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+        var instBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, INST, gl.STATIC_DRAW);
+
+        var starBuf = gl.createBuffer();
+        var sparkBuf = gl.createBuffer();
+
+        var sceneTex = gl.createTexture();
+        var sceneFbo = gl.createFramebuffer();
+        var sceneW = 1;
+        var sceneH = 1;
+
+        function makeScene(w, h) {
+            sceneW = Math.max(1, w);
+            sceneH = Math.max(1, h);
+            gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sceneW, sceneH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTex, 0);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         }
 
-        function phraseSprite(text, color, px) {
-            var key = text + '|' + color + '|' + Math.round(px * 4);
-            var hit = spriteCache[key];
-            if (hit) return hit;
-            var made = makeSprite(text, color, px, Math.min(dpr, 2));
-            spriteCache[key] = made;
-            return made;
-        }
+        var A = {
+            pos: gl.getAttribLocation(progWord, 'a_pos'),
+            size: gl.getAttribLocation(progWord, 'a_size'),
+            uv: gl.getAttribLocation(progWord, 'a_uv'),
+            col: gl.getAttribLocation(progWord, 'a_col'),
+            phase: gl.getAttribLocation(progWord, 'a_phase'),
+            corner: gl.getAttribLocation(progWord, 'a_corner')
+        };
+        var U = {
+            view: gl.getUniformLocation(progWord, 'u_view'),
+            px: gl.getUniformLocation(progWord, 'u_px'),
+            yaw: gl.getUniformLocation(progWord, 'u_yaw'),
+            focal: gl.getUniformLocation(progWord, 'u_focal'),
+            time: gl.getUniformLocation(progWord, 'u_time'),
+            flash: gl.getUniformLocation(progWord, 'u_flash'),
+            tex: gl.getUniformLocation(progWord, 'u_tex'),
+            sdf: gl.getUniformLocation(progWord, 'u_sdf'),
+            mask: gl.getUniformLocation(progWord, 'u_mask')
+        };
+        var SA = {
+            corner: gl.getAttribLocation(progStar, 'a_corner'),
+            at: gl.getAttribLocation(progStar, 'a_at'),
+            size: gl.getAttribLocation(progStar, 'a_size'),
+            tw: gl.getAttribLocation(progStar, 'a_tw')
+        };
+        var SU = {
+            view: gl.getUniformLocation(progStar, 'u_view')
+        };
+        var CA = { corner: gl.getAttribLocation(progCopy, 'a_corner') };
+        var CU = {
+            tex: gl.getUniformLocation(progCopy, 'u_tex'),
+            lod: gl.getUniformLocation(progCopy, 'u_lod'),
+            gain: gl.getUniformLocation(progCopy, 'u_gain'),
+            tint: gl.getUniformLocation(progCopy, 'u_tint')
+        };
 
-        // where the heart is solid at this height: the spans
-        // between its edges, one per lobe near the top
-        function spansAt(z) {
-            var out = [];
-            var n = 220;
-            var open = null;
-            for (var i = 0; i <= n; i += 1) {
-                var x = -HALF_W + (i / n) * HALF_W * 2;
-                if (insideHeart(x, z)) {
-                    if (open === null) open = x;
-                } else if (open !== null) {
-                    out.push([open, x]);
-                    open = null;
-                }
-            }
-            if (open !== null) out.push([open, HALF_W]);
-            return out;
-        }
+        var vaoWord = gl.createVertexArray();
+        gl.bindVertexArray(vaoWord);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(A.corner);
+        gl.vertexAttribPointer(A.corner, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        var stride = 14 * 4;
+        gl.enableVertexAttribArray(A.pos);
+        gl.vertexAttribPointer(A.pos, 3, gl.FLOAT, false, stride, 0);
+        gl.vertexAttribDivisor(A.pos, 1);
+        gl.enableVertexAttribArray(A.size);
+        gl.vertexAttribPointer(A.size, 2, gl.FLOAT, false, stride, 3 * 4);
+        gl.vertexAttribDivisor(A.size, 1);
+        gl.enableVertexAttribArray(A.uv);
+        gl.vertexAttribPointer(A.uv, 4, gl.FLOAT, false, stride, 5 * 4);
+        gl.vertexAttribDivisor(A.uv, 1);
+        gl.enableVertexAttribArray(A.col);
+        gl.vertexAttribPointer(A.col, 4, gl.FLOAT, false, stride, 9 * 4);
+        gl.vertexAttribDivisor(A.col, 1);
+        gl.enableVertexAttribArray(A.phase);
+        gl.vertexAttribPointer(A.phase, 1, gl.FLOAT, false, stride, 13 * 4);
+        gl.vertexAttribDivisor(A.phase, 1);
 
-        // the longest phrase that fits the room, grown a little
-        // so the line reaches out towards the edge of the shape
-        // the phrase for a row: one that fits, reaching towards the
-        // width of the row without every row choosing the same one
-        // a row of phrases: as many whole phrases as fit the width of
-        // the heart at that height, spread to fill it, so the lines
-        // themselves are the shape
-        function wobble(n) {
-            var x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453;
-            return x - Math.floor(x);
-        }
+        var vaoStar = gl.createVertexArray();
+        gl.bindVertexArray(vaoStar);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(SA.corner);
+        gl.vertexAttribPointer(SA.corner, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, starBuf);
+        gl.enableVertexAttribArray(SA.at);
+        gl.vertexAttribPointer(SA.at, 2, gl.FLOAT, false, 16, 0);
+        gl.vertexAttribDivisor(SA.at, 1);
+        gl.enableVertexAttribArray(SA.size);
+        gl.vertexAttribPointer(SA.size, 1, gl.FLOAT, false, 16, 8);
+        gl.vertexAttribDivisor(SA.size, 1);
+        gl.enableVertexAttribArray(SA.tw);
+        gl.vertexAttribPointer(SA.tw, 1, gl.FLOAT, false, 16, 12);
+        gl.vertexAttribDivisor(SA.tw, 1);
 
-        function fillLine(room, base, hist, seed) {
-            var items = [];
-            var gap = base * 0.8;
-            var used = 0;
-            var guard = 0;
-            while (guard < 6) {
-                guard += 1;
-                var remain = room - used - (items.length ? gap : 0);
-                if (remain < base * 2.4) break;
-                var pool = [];
-                var fresh = [];
-                for (var i = 0; i < PHRASES.length; i += 1) {
-                    var w = (widths48[i] / 48) * base;
-                    if (w > remain || w < remain * 0.42) continue;
-                    pool.push(i);
-                    if (hist.indexOf(i) < 0) fresh.push(i);
-                }
-                if (!fresh.length) break;
-                var list = fresh;
-                var pick = list[Math.floor(wobble(seed + guard * 7) * list.length) % list.length];
-                items.push({ index: pick, text: PHRASES[pick], size: base });
-                hist.push(pick);
-                if (hist.length > 8) hist.shift();
-                used += (widths48[pick] / 48) * base + (items.length > 1 ? gap : 0);
-            }
-            if (!items.length) return { items: [], width: 0, gap: gap };
-            var natural = gap * (items.length - 1);
-            for (var j = 0; j < items.length; j += 1) {
-                natural += (widths48[items[j].index] / 48) * base;
-            }
-            var f = room / natural;
-            if (f > 1.18) f = 1.18;
-            if (f < 0.86) f = 0.86;
-            var width = gap * f * (items.length - 1);
-            for (var k = 0; k < items.length; k += 1) {
-                items[k].size = base * f;
-                width += items[k].size * (widths48[items[k].index] / 48);
-            }
-            return { items: items, width: width, gap: gap * f };
-        }
-
-        function buildWords() {
-            rows = [];
-            measure48();
-            var base = Math.max(10.5, Math.min(18, heartW * 0.043));
-            var step = (base * 1.72) / S;
-            var z = zTop - step * 0.3;
-            var row = 0;
-            var hist = [];
-            while (z > zBot + step * 0.3) {
-                var spans = spansAt(z);
-                var items = [];
-                var deepest = 0;
-                for (var q = 0; q < spans.length; q += 1) {
-                    var room = (spans[q][1] - spans[q][0]) * S * 0.95 - 10;
-                    var mid = (spans[q][0] + spans[q][1]) / 2;
-                    var deep = depthAt(mid, z);
-                    // a narrow row down at the point takes smaller
-                    // words, so the lines follow the shape all the way in
-                    var rowBase = Math.max(base * 0.45, Math.min(base, room / 5.2));
-                    if (room < rowBase * 2 || deep < 0) continue;
-                    var line = fillLine(room, rowBase, hist, row * 3 + q);
-                    if (!line.items.length) continue;
-                    if (deep > deepest) deepest = deep;
-                    var pale = row % 5 !== 4 || row > 9;
-                    var color = pale ? TINTS[2] : TINTS[1];
-                    var placed = [];
-                    var x = -line.width / 2;
-                    for (var j = 0; j < line.items.length; j += 1) {
-                        var it = line.items[j];
-                        var textW = it.size * (widths48[it.index] / 48);
-                        placed.push({
-                            dx: x + textW / 2,
-                            sprite: phraseSprite(it.text, color, it.size)
-                        });
-                        x += textW + line.gap;
-                    }
-                    items.push({
-                        x0: spans[q][0],
-                        x1: spans[q][1],
-                        width: line.width,
-                        placed: placed,
-                        alpha: pale ? 0.95 : 0.82
-                    });
-                }
-                if (items.length) rows.push({ z: z, items: items, deep: deepest / DEPTH });
-                z -= step;
-                row += 1;
-            }
-        }
-
-        // a row is drawn level, across the span the face gives it at
-        // this angle: it slides with the turning body, grows on the
-        // near side, and shrinks with the face instead of running
-        // past the rim
-        function drawWords(c, s, grow) {
-            var m = dpr * grow;
-            var flat = Math.abs(c);
-            var slide = s * S * 0.1;
-            for (var r = 0; r < rows.length; r += 1) {
-                var row = rows[r];
-                var y = cy - (row.z - ZMID) * S * grow;
-                // the lobes at the top and the point at the bottom
-                // are where the shape turns fastest, so the lines
-                // there keep more air inside the rim
-                var edge = Math.abs(row.z - ZMID) > HALF_H * 0.52 ? 0.86 : 0.96;
-                var shift = slide * row.deep;
-                for (var i = 0; i < row.items.length; i += 1) {
-                    var item = row.items[i];
-                    var room = (item.x1 - item.x0) * S * flat * edge - 10 - 2 * Math.abs(shift);
-                    if (room < 12) continue;
-                    var midFace = (item.x0 + item.x1) / 2;
-                    var midX = cx + midFace * c * S * grow + shift;
-                    var k = Math.max(0.72, Math.min(1, room / item.width));
-                    var alpha = item.alpha * (0.82 + 0.18 * row.deep);
-                    for (var j = 0; j < item.placed.length; j += 1) {
-                        var ph = item.placed[j];
-                        var dw = ph.sprite.w * grow * k;
-                        var dh = (ph.sprite.h / ph.sprite.w) * dw;
-                        ctx.globalAlpha = alpha;
-                        ctx.setTransform(m, 0, 0, m, (midX + ph.dx * grow * k) * dpr, y * dpr);
-                        ctx.drawImage(ph.sprite.c, -dw / 2, -dh / 2, dw, dh);
-                    }
-                }
-            }
-            ctx.globalAlpha = 1;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        function buildShell() {
-            shell = [];
-            var n = 110;
-            var x0 = -EXTENT.x, z0 = EXTENT.zMin;
-            var dx = (EXTENT.x * 2) / n;
-            var dz = (EXTENT.zMax - EXTENT.zMin) / n;
-            for (var i = 0; i < n; i += 1) {
-                for (var j = 0; j < n; j += 1) {
-                    var x = x0 + (i + 0.5) * dx;
-                    var z = z0 + (j + 0.5) * dz;
-                    var t = depthAt(x, z);
-                    if (t <= 0.002) continue;
-                    shell.push({ x: x, y: t, z: z });
-                    shell.push({ x: x, y: -t, z: z });
-                }
-            }
-            // the rim itself belongs to the body: without it the
-            // thin point of the heart would drop out of the
-            // silhouette, where the body has no depth to sample
-            for (var m = 0; m < EDGE.length; m += 1) {
-                shell.push({ x: EDGE[m].x, y: 0, z: EDGE[m].z });
-            }
-        }
+        var vaoCopy = gl.createVertexArray();
+        gl.bindVertexArray(vaoCopy);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(CA.corner);
+        gl.vertexAttribPointer(CA.corner, 2, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
 
         function resize() {
-            var rect = hero.getBoundingClientRect();
-            width = Math.max(1, Math.round(rect.width));
-            height = Math.max(1, Math.round(rect.height));
-            dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
-            canvas.style.width = width + 'px';
-            canvas.style.height = height + 'px';
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            var aspect = EXTENT.h / EXTENT.w;
-            heartW = Math.min(width * 0.88, (height * 0.9) / aspect);
-            heartH = heartW * aspect;
-            S = heartW / EXTENT.w;
-            cx = width / 2;
-            cy = height / 2;
-            outlineYaw = null;
-
-            updateRadii(1, 0);
-            traceOutline(1);
-            zTop = ZMID;
-            zBot = ZMID;
-            for (var e = 0; e < RAYS; e += 1) {
-                var faceZ = ZMID + (cy - edgeY[e]) / S;
-                if (faceZ > zTop) zTop = faceZ;
-                if (faceZ < zBot) zBot = faceZ;
-            }
-
-            spriteCache = {};
-            buildWords();
-
-            if (!stars.length) {
-                for (var i = 0; i < 54; i += 1) {
-                    stars.push({
-                        x: Math.random(),
-                        y: Math.random(),
-                        r: 0.4 + Math.random() * 1.1,
-                        phase: Math.random() * Math.PI * 2,
-                        speed: 0.3 + Math.random() * 0.9
-                    });
-                }
-            }
+            var r = hero.getBoundingClientRect();
+            W = Math.max(1, Math.round(r.width || hero.clientWidth || 320));
+            H = Math.max(1, Math.round(r.height || hero.clientHeight || 320));
+            dpr = Math.min(2, window.devicePixelRatio || 1);
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            canvas.style.width = W + 'px';
+            canvas.style.height = H + 'px';
+            var px = Math.min((W * 0.80) / 2, (H * 0.94) / (HALF_H * 2));
+            S = px * dpr;
+            CX = (W * dpr) / 2;
+            CY = (H * dpr) / 2;
+            makeScene(canvas.width, canvas.height);
+            document.title = W + 'x' + H + ' dpr' + dpr + ' S' + Math.round(S) + ' n' + COUNT + ' live' + LIVE.length;
         }
 
-        var BUCKETS = 16;
-        var bucketList = [];
-        var depthOf = new Float32Array(8);
-        var radii = new Float32Array(RAYS);
-        var smoothBuf = new Float32Array(RAYS);
-        for (var bk = 0; bk < BUCKETS; bk += 1) bucketList.push([]);
-
-        // the furthest point of the solid in every direction
-        function updateRadii(c, s) {
-            var i;
-            for (i = 0; i < RAYS; i += 1) radii[i] = 0;
-            for (i = 0; i < shell.length; i += 1) {
-                var p = shell[i];
-                var Xr = p.x * c - p.y * s;
-                var Yd = p.x * s + p.y * c;
-                var k = S * (CAM / (CAM - Yd));
-                var px = Xr * k;
-                var py = -(p.z - ZMID) * k;
-                var r = Math.sqrt(px * px + py * py);
-                var a = Math.atan2(py, px);
-                var b = Math.floor(((a + Math.PI) / (Math.PI * 2)) * RAYS);
-                if (b < 0) b = 0;
-                else if (b > RAYS - 1) b = RAYS - 1;
-                if (r > radii[b]) radii[b] = r;
-            }
-            for (i = 0; i < RAYS; i += 1) {
-                if (radii[i] === 0) radii[i] = radii[(i + RAYS - 1) % RAYS];
-            }
-            // a median pass kills single-bin spikes, then a
-            // light blur keeps the rim from stepping
-            for (i = 0; i < RAYS; i += 1) {
-                var m1 = radii[(i + RAYS - 1) % RAYS];
-                var m2 = radii[i];
-                var m3 = radii[(i + 1) % RAYS];
-                smoothBuf[i] = m1 + m2 + m3 - Math.min(m1, m2, m3) - Math.max(m1, m2, m3);
-            }
-            for (i = 0; i < RAYS; i += 1) radii[i] = smoothBuf[i];
-            for (var pass = 0; pass < 1; pass += 1) {
-                for (i = 0; i < RAYS; i += 1) {
-                    var a1 = radii[(i + RAYS - 1) % RAYS];
-                    var a3 = radii[i];
-                    var a4 = radii[(i + 1) % RAYS];
-                    smoothBuf[i] = (a1 + a3 * 2 + a4) / 4;
-                }
-                for (i = 0; i < RAYS; i += 1) radii[i] = smoothBuf[i];
-            }
-        }
-
-        var edgeX = new Float32Array(RAYS);
-        var edgeY = new Float32Array(RAYS);
-
-        function traceOutline(grow) {
-            var i;
-            for (i = 0; i < RAYS; i += 1) {
-                var ang = -Math.PI + ((i + 0.5) / RAYS) * Math.PI * 2;
-                var rr = radii[i] * grow;
-                edgeX[i] = cx + Math.cos(ang) * rr;
-                edgeY[i] = cy + Math.sin(ang) * rr;
-            }
-            ctx.beginPath();
-            ctx.moveTo((edgeX[RAYS - 1] + edgeX[0]) / 2, (edgeY[RAYS - 1] + edgeY[0]) / 2);
-            for (i = 0; i < RAYS; i += 1) {
-                var n = (i + 1) % RAYS;
-                ctx.quadraticCurveTo(edgeX[i], edgeY[i], (edgeX[i] + edgeX[n]) / 2, (edgeY[i] + edgeY[n]) / 2);
-            }
-            ctx.closePath();
-        }
-
-        function drawStar(x, y, radius, alpha) {
-            if (alpha <= 0.01) return;
-            var g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-            g.addColorStop(0, 'rgba(255, 244, 250, ' + alpha + ')');
-            g.addColorStop(0.4, 'rgba(255, 150, 200, ' + alpha * 0.5 + ')');
-            g.addColorStop(1, 'rgba(255, 120, 180, 0)');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(x, y, radius, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        function beatAt(t) {
-            var period = 1900;
-            var p = (t % period) / period;
-            return Math.exp(-Math.pow((p - 0.06) / 0.055, 2)) + 0.5 * Math.exp(-Math.pow((p - 0.21) / 0.06, 2));
-        }
+        var STAR_DATA = new Float32Array(16 * (STARS.length + 120));
 
         function draw(now) {
-            var dt = last ? Math.min(64, now - last) : 16;
-            last = now;
-            var secs = dt / 1000;
-            var beat = calm ? 0 : beatAt(now);
+            var secs = (now - t0) / 1000;
+            var w = canvas.width;
+            var h = canvas.height;
 
-            if (!dragging) {
-                // the body swings around its own axis and back,
-                // so it is always turned enough to read as a
-                // solid and never so far that it stops being a
-                // heart; a throw from the finger dies away into
-                // that swing rather than stopping dead
-                if (!calm) phase += secs * OMEGA;
-                extra += yawVel * secs;
-                yawVel *= Math.exp(-secs / 0.55);
-                extra *= Math.exp(-secs / 0.85);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo);
+            gl.viewport(0, 0, sceneW, sceneH);
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE);
+
+            gl.useProgram(progWord);
+            gl.bindVertexArray(vaoWord);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.uniform1i(U.tex, 0);
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, sdfTex);
+            gl.uniform1i(U.sdf, 1);
+            gl.uniform2f(U.mask, 1, 1 / (HALF_H * 2));
+            gl.uniform2f(U.view, 2 / sceneW, 2 / sceneH);
+            gl.uniform3f(U.px, S, CX, CY);
+            gl.uniform1f(U.yaw, yaw);
+            gl.uniform1f(U.focal, 3.4);
+            gl.uniform1f(U.time, secs);
+            gl.uniform1f(U.flash, Math.min(1, secs / 1.1));
+            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, COUNT);
+
+            var n = 0;
+            var i, s;
+            for (i = 0; i < STARS.length; i += 1) {
+                s = STARS[i];
+                var tw = 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(secs * s.rate + s.phase), 3);
+                var o = n * 4;
+                STAR_DATA[o] = s.x * w;
+                STAR_DATA[o + 1] = s.y * h;
+                STAR_DATA[o + 2] = s.size * dpr;
+                STAR_DATA[o + 3] = tw;
+                n += 1;
             }
-            yaw = (calm ? 0 : AMP * Math.sin(phase)) + extra;
-            var c = Math.cos(yaw);
-            var s = Math.sin(yaw);
-            var grow = 1 + beat * 0.022;
-
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, width, height);
-
-            var haze = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.72);
-            haze.addColorStop(0, 'rgba(255, 42, 118, ' + (0.1 + beat * 0.04) + ')');
-            haze.addColorStop(0.45, 'rgba(150, 16, 74, 0.05)');
-            haze.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = haze;
-            ctx.fillRect(0, 0, width, height);
-
-            ctx.globalCompositeOperation = 'lighter';
-            for (var i = 0; i < stars.length; i += 1) {
-                var st = stars[i];
-                var tw = 0.5 + 0.5 * Math.sin(now * 0.0012 * st.speed + st.phase);
-                drawStar(st.x * width, st.y * height, st.r + tw * 1.1, Math.pow(tw, 4) * 0.5);
+            for (i = 0; i < sparks.length; i += 1) {
+                s = sparks[i];
+                var oo = n * 4;
+                STAR_DATA[oo] = s.x;
+                STAR_DATA[oo + 1] = s.y;
+                STAR_DATA[oo + 2] = s.size * dpr;
+                STAR_DATA[oo + 3] = Math.max(0, s.life) * 1.6;
+                n += 1;
             }
-            ctx.globalCompositeOperation = 'source-over';
 
-            if (outlineYaw === null || Math.abs(yaw - outlineYaw) > 0.006) {
-                updateRadii(c, s);
-                outlineYaw = yaw;
+            if (n) {
+                gl.useProgram(progStar);
+                gl.bindVertexArray(vaoStar);
+                gl.bindBuffer(gl.ARRAY_BUFFER, starBuf);
+                gl.bufferData(gl.ARRAY_BUFFER, STAR_DATA.subarray(0, n * 4), gl.DYNAMIC_DRAW);
+                gl.uniform2f(SU.view, 2 / sceneW, 2 / sceneH);
+                gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
             }
-            traceOutline(grow);
 
-            // the glow of the thing, then its dark body
-            ctx.globalCompositeOperation = 'lighter';
-            var glowRings = [
-                [heartW * 0.1, 0.045],
-                [heartW * 0.035, 0.12],
-                [heartW * 0.012, 0.34]
+            gl.bindVertexArray(null);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, w, h);
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            gl.useProgram(progCopy);
+            gl.bindVertexArray(vaoCopy);
+            gl.uniform1i(CU.tex, 0);
+            var passes = [
+                [0, 1, 1, 1, 1],
+                [2.1, 0.15, 1.0, 0.50, 0.82],
+                [4.2, 0.085, 1.0, 0.38, 0.74]
             ];
-            for (var g2 = 0; g2 < glowRings.length; g2 += 1) {
-                ctx.lineWidth = glowRings[g2][0];
-                ctx.strokeStyle = 'rgba(255, 55, 130, ' + (glowRings[g2][1] + beat * 0.05) + ')';
-                ctx.stroke();
+            for (var p = 0; p < passes.length; p += 1) {
+                gl.uniform1f(CU.lod, passes[p][0]);
+                gl.uniform1f(CU.gain, passes[p][1]);
+                gl.uniform3f(CU.tint, passes[p][2], passes[p][3], passes[p][4]);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
             }
-
-            ctx.globalCompositeOperation = 'source-over';
-            var body = ctx.createLinearGradient(cx, cy - heartH * 0.55, cx, cy + heartH * 0.55);
-            body.addColorStop(0, '#2a0412');
-            body.addColorStop(0.5, '#160208');
-            body.addColorStop(1, '#080004');
-            ctx.fillStyle = body;
-            ctx.fill();
-
-            ctx.save();
-            ctx.clip();
-            drawWords(c, s, grow);
-            ctx.restore();
-
-            var rimLight = ctx.createRadialGradient(cx, cy, heartW * 0.16, cx, cy, heartW * 0.62);
-            rimLight.addColorStop(0, 'rgba(255, 70, 145, 0)');
-            rimLight.addColorStop(0.72, 'rgba(255, 70, 145, 0.07)');
-            rimLight.addColorStop(1, 'rgba(255, 96, 160, 0.22)');
-            ctx.fillStyle = rimLight;
-            ctx.fill();
-
-            var pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, heartW * 0.4);
-            pool.addColorStop(0, 'rgba(4, 0, 3, 0.34)');
-            pool.addColorStop(0.45, 'rgba(4, 0, 3, 0.18)');
-            pool.addColorStop(1, 'rgba(4, 0, 3, 0)');
-            ctx.fillStyle = pool;
-            ctx.fillRect(cx - heartW * 0.4, cy - heartW * 0.4, heartW * 0.8, heartW * 0.8);
-
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.lineWidth = Math.max(1.2, heartW * 0.0055);
-            ctx.strokeStyle = 'rgba(255, 232, 243, ' + (0.86 + beat * 0.1) + ')';
-            ctx.stroke();
-            ctx.lineWidth = Math.max(3, heartW * 0.02);
-            ctx.strokeStyle = 'rgba(255, 90, 160, ' + (0.16 + beat * 0.08) + ')';
-            ctx.stroke();
-
-            for (var k = sparks.length - 1; k >= 0; k -= 1) {
-                var sp = sparks[k];
-                sp.x += sp.vx * dt * 0.06;
-                sp.y += sp.vy * dt * 0.06;
-                sp.vy += 0.0022 * dt;
-                sp.vx *= 0.995;
-                sp.life -= sp.decay * dt;
-                if (sp.life <= 0) {
-                    sparks.splice(k, 1);
-                    continue;
-                }
-                drawStar(sp.x, sp.y, sp.size * (0.5 + sp.life * 1.4), Math.min(1, sp.life) * 0.95);
-            }
-
-            if (flash) {
-                flash.life -= dt * 0.0022;
-                if (flash.life <= 0) {
-                    flash = null;
-                } else {
-                    var flare = ctx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, heartW * 0.18);
-                    flare.addColorStop(0, 'rgba(255, 236, 245, ' + flash.life * 0.55 + ')');
-                    flare.addColorStop(0.4, 'rgba(255, 120, 180, ' + flash.life * 0.25 + ')');
-                    flare.addColorStop(1, 'rgba(255, 90, 160, 0)');
-                    ctx.fillStyle = flare;
-                    ctx.beginPath();
-                    ctx.arc(flash.x, flash.y, heartW * 0.18, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
+            gl.bindVertexArray(null);
         }
 
-        function loop(now) {
-            raf = requestAnimationFrame(loop);
-            draw(now);
-        }
-
-        function start() {
-            if (!raf) {
-                last = 0;
-                raf = requestAnimationFrame(loop);
-            }
-        }
-
-        function stop() {
-            if (raf) {
-                cancelAnimationFrame(raf);
-                raf = 0;
-            }
-        }
-
-        function burst(x, y) {
-            for (var i = 0; i < 46; i += 1) {
-                var angle = Math.random() * Math.PI * 2;
-                var speed = 0.8 + Math.random() * 3.6;
+        function burst(cx, cy) {
+            var i;
+            for (i = 0; i < 34; i += 1) {
+                var ang = Math.random() * Math.PI * 2;
+                var sp = 0.6 + Math.random() * 3.4;
                 sparks.push({
-                    x: x,
-                    y: y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 0.7,
-                    life: 0.85 + Math.random() * 0.75,
-                    decay: 0.0009 + Math.random() * 0.0011,
-                    size: 1 + Math.random() * 2.1
+                    x: cx * dpr,
+                    y: cy * dpr,
+                    vx: Math.cos(ang) * sp * dpr,
+                    vy: Math.sin(ang) * sp * dpr - 0.5 * dpr,
+                    life: 0.9 + Math.random() * 0.8,
+                    decay: 0.0011 + Math.random() * 0.0013,
+                    size: 2 + Math.random() * 4
                 });
             }
-            flash = { x: x, y: y, life: 1 };
+            if (sparks.length > 110) sparks = sparks.slice(sparks.length - 110);
         }
 
         function point(event) {
@@ -1128,7 +1116,6 @@ body {
             moved = 0;
             var p = point(event);
             lastX = p.x;
-            startY = p.y;
             downT = performance.now();
             lastMoveT = downT;
             yawVel = 0;
@@ -1144,60 +1131,201 @@ body {
             var p = point(event);
             var dx = p.x - lastX;
             lastX = p.x;
-            moved += Math.abs(dx) + Math.abs(p.y - startY) * 0.2;
-
-            // take hold of the turning body: it follows the
-            // finger, and keeps the speed the finger left it at
+            moved += Math.abs(dx);
             var nowMs = performance.now();
             var gap = Math.max(8, nowMs - lastMoveT);
             lastMoveT = nowMs;
-            extra += dx * 0.0075;
-            var throwVel = (dx * 0.0075) / (gap / 1000);
-            if (throwVel > 9) throwVel = 9;
-            if (throwVel < -9) throwVel = -9;
-            yawVel = yawVel * 0.55 + throwVel * 0.45;
+            yaw += dx * 0.0072;
+            var throwVel = (dx * 0.0072) / (gap / 1000);
+            if (throwVel > 8) throwVel = 8;
+            if (throwVel < -8) throwVel = -8;
+            yawVel = yawVel * 0.5 + throwVel * 0.5;
         }
 
         function onUp(event) {
             if (!dragging) return;
             dragging = false;
             if (performance.now() - lastMoveT > 120) yawVel = 0;
-            var quick = performance.now() - downT < 700;
-            if (moved < 10 && quick) {
+            if (moved < 10 && performance.now() - downT < 700) {
                 var p = point(event);
                 burst(p.x, p.y);
             }
         }
 
-        function onVisibility() {
+        function frame(now) {
+            raf = requestAnimationFrame(frame);
+            var dt = last ? Math.min(50, now - last) : 16;
+            last = now;
+            if (!dragging) {
+                yaw += ((calm ? 0 : 0.52) + yawVel) * (dt / 1000);
+                yawVel *= Math.pow(0.93, dt / 16);
+                if (Math.abs(yawVel) < 0.002) yawVel = 0;
+            }
+            for (var i = sparks.length - 1; i >= 0; i -= 1) {
+                var s = sparks[i];
+                s.x += s.vx * (dt / 16);
+                s.y += s.vy * (dt / 16);
+                s.vx *= 0.97;
+                s.vy *= 0.97;
+                s.life -= s.decay * dt;
+                if (s.life <= 0) sparks.splice(i, 1);
+            }
+            draw(now);
+        }
+
+        function start() {
+            if (raf) return;
+            last = 0;
+            raf = requestAnimationFrame(frame);
+        }
+
+        function stop() {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+        }
+
+        document.addEventListener('visibilitychange', function () {
             if (document.hidden) stop();
             else start();
-        }
+        });
 
-        buildShell();
-        resize();
-        start();
-
-        if (window.ResizeObserver) {
-            var observer = new ResizeObserver(function () {
-                resize();
-            });
-            observer.observe(hero);
-        } else {
-            window.addEventListener('resize', resize);
-        }
         hero.addEventListener('pointerdown', onDown);
         hero.addEventListener('pointermove', onMove);
         hero.addEventListener('pointerup', onUp);
         hero.addEventListener('pointercancel', onUp);
-        document.addEventListener('visibilitychange', onVisibility);
 
+        resize();
+        start();
+        document.title = W + 'x' + H + ' dpr' + dpr + ' S' + Math.round(S) + ' n' + COUNT + ' live' + LIVE.length + ' words' + WORDS.length;
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(resize).observe(hero);
+        } else {
+            window.addEventListener('resize', resize);
+        }
         if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(function () {
-                resize();
-            }).catch(function () {});
+            document.fonts.ready.then(resize).catch(function () {});
         }
     }
+
+    // ---- if the phone has no webgl, draw the same words flat --------
+    function paintFallback(canvas, hero) {
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var W = 1, H = 1, dpr = 1, S = 1, yaw = 0, last = 0;
+        function fit() {
+            var r = hero.getBoundingClientRect();
+            W = Math.max(1, r.width || 320);
+            H = Math.max(1, r.height || 320);
+            dpr = Math.min(2, window.devicePixelRatio || 1);
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            canvas.style.width = W + 'px';
+            canvas.style.height = H + 'px';
+            S = Math.min((W * 0.80) / 2, (H * 0.94) / (HALF_H * 2)) * dpr;
+        }
+        function frame(now) {
+            var dt = last ? Math.min(50, now - last) : 16;
+            last = now;
+            if (!calm) yaw += 0.00052 * dt;
+            var cx = (W * dpr) / 2;
+            var cy = (H * dpr) / 2;
+            var c = Math.cos(yaw);
+            var s = Math.sin(yaw);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+            for (var i = 0; i < COUNT; i += 2) {
+                var o = i * 14;
+                var x = INST[o];
+                var y = INST[o + 1];
+                var z = INST[o + 2];
+                var qx = x * c - z * s;
+                var qz = x * s + z * c;
+                var k = 3.4 / (3.4 - qz);
+                var sx = cx + qx * k * S;
+                var sy = cy - y * k * S;
+                if (sx < -120 || sx > canvas.width + 120) continue;
+                var g = LIVE.length ? GLYPH[0] : null;
+                ctx.globalAlpha = Math.min(1, INST[o + 12] * 1.6);
+                ctx.font = '300 ' + Math.max(4, INST[o + 3] * S) + 'px ' + FONT;
+                ctx.fillStyle = 'rgb(' + Math.round(INST[o + 9] * 255) + ',' + Math.round(INST[o + 10] * 255) + ',' + Math.round(INST[o + 11] * 255) + ')';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(WORDS_AT[i].g.text, sx, sy);
+                if (g) g = null;
+            }
+            requestAnimationFrame(frame);
+        }
+        fit();
+        window.addEventListener('resize', fit);
+        requestAnimationFrame(frame);
+    }
+    var SOURCE = [
+        '# a heart made of nothing but "I love you"',
+        'PHRASES = [w for w in LANGUAGES if readable(w)]',
+        'SIZE    = 0.0445    # the width of the heart is 2',
+        'STEP    = 0.0525    # one line of words every...',
+        'LAYERS  = 7         # ...seven layers deep',
+        '',
+        'def heart(t):',
+        '    s = sin(t)',
+        '    x = 16 * s ** 3 / 16',
+        '    y = (13 * cos(t) - 5 * cos(2 * t)',
+        '         - 2 * cos(3 * t) - cos(4 * t)) / 16',
+        '    return x, y',
+        '',
+        'rim = [heart(t / 480 * TAU) for t in range(480)]',
+        'inside, edge = field(rim)   # 0 at the rim',
+        '',
+        '# how much room the body has to be thick:',
+        '# nothing at the rim, deepest where the rim',
+        '# is furthest away, rounded in between',
+        'def depth(x, y):',
+        '    return THICKNESS * sqrt(min(1, edge(x, y) / 0.62))',
+        '',
+        'def fill(y, z):',
+        '    for x0, x1 in spans(inside, y):',
+        '        at = x0 + rnd() * 0.03',
+        '        while at < x1 - 0.02:',
+        '            word = pick(PHRASES)',
+        '            # the belly takes the big ones, the rim',
+        '            # only the small ones, so the edge stays',
+        '            # crisp and the middle goes soft',
+        '            size = SIZE * (2.1 if deep(at, y) > 0.34',
+        '                           and rnd() > 0.87 else 1.0)',
+        '            place(word, at, y, z * depth(at, y))',
+        '            at += width(word, size) * 0.9',
+        '',
+        'for layer in range(LAYERS):',
+        '    z = layer / (LAYERS - 1) * 2 - 1',
+        '    y = TOP',
+        '    while y > BOTTOM:',
+        '        fill(y, z)',
+        '        y -= STEP',
+        '',
+        '# a turn about the vertical axis, then a',
+        '# pinhole: the near words grow, the far ones',
+        '# sink behind the body and dim',
+        'def project(p, yaw):',
+        '    X = p.x * cos(yaw) - p.z * sin(yaw)',
+        '    d = p.x * sin(yaw) + p.z * cos(yaw)',
+        '    k = FOCAL / (FOCAL - d)',
+        '    return cx + X * k * S, cy - p.y * k * S',
+        '',
+        '# every word is added, never covered: a crowd',
+        '# of them is brighter than one of them, and',
+        '# the glow of the thing is the crowd itself',
+        'blend(ONE, ONE)',
+        'for word in words:',
+        '    draw(word, *project(word.at, yaw))',
+        '',
+        'glow(scene, lod=2.1, gain=0.50)',
+        'glow(scene, lod=4.2, gain=0.32)',
+        'requestAnimationFrame(frame)   # never stops'
+    ].join('\n');
 
     // ---- the code under it -------------------------------------------------
 
