@@ -574,7 +574,7 @@ body {
         var zTop = EXTENT.zMax;
         var zBot = EXTENT.zMin;
 
-        var AMP = 0.7;
+        var AMP = 0.6;
         var OMEGA = 0.58;
         var RAYS = 240;
         var WORD_H = 0.30;
@@ -772,10 +772,14 @@ body {
             for (var r = 0; r < rows.length; r += 1) {
                 var row = rows[r];
                 var y = cy - (row.z - ZMID) * S * grow;
+                // the lobes at the top and the point at the bottom
+                // are where the shape turns fastest, so the lines
+                // there keep more air inside the rim
+                var edge = Math.abs(row.z - ZMID) > HALF_H * 0.52 ? 0.86 : 0.96;
                 var shift = slide * row.deep;
                 for (var i = 0; i < row.items.length; i += 1) {
                     var item = row.items[i];
-                    var room = (item.x1 - item.x0) * S * flat * 0.95 - 10 - 2 * Math.abs(shift);
+                    var room = (item.x1 - item.x0) * S * flat * edge - 10 - 2 * Math.abs(shift);
                     if (room < 12) continue;
                     var midFace = (item.x0 + item.x1) / 2;
                     var midX = cx + midFace * c * S * grow + shift;
